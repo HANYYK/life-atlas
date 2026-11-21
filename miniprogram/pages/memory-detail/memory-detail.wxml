@@ -1,0 +1,231 @@
+<view class="page-wrap">
+  <view wx:if="{{loading}}" class="skeleton-card">
+    <view class="skeleton-line skeleton-line-sm"></view>
+    <view class="skeleton-line skeleton-line-lg mt-sm"></view>
+    <view class="skeleton-photo mt-md"></view>
+    <view class="skeleton-line"></view>
+    <view class="skeleton-line" style="width: 78%;"></view>
+  </view>
+
+  <view wx:elif="{{errorMsg}}" class="empty-box">
+    <view class="serif text-lg text-ink">无法调阅该档案</view>
+    <view class="text-sm text-sub mt-xs">{{errorMsg}}</view>
+    <view class="btn-outline mt-md" bindtap="goBack">返回</view>
+  </view>
+
+  <block wx:elif="{{record}}">
+    <!-- 档案主体 + 纸本邮戳盖章 -->
+    <view class="paper-card paper-pad archive-card-wrap fade-in">
+      <view class="postmark-stamp {{kind === 'shared' ? 'postmark-stamp-shared' : ''}} {{justSealed ? 'postmark-anim' : ''}}">
+        <view class="postmark-inner">
+          <text class="postmark-top">{{kind === 'shared' ? 'OUR ATLAS' : 'LIFE ATLAS'}}</text>
+          <text class="postmark-main">{{kind === 'shared' ? '共同珍藏' : '已亲历'}}</text>
+          <text class="postmark-date">{{record.stampDate}}</text>
+        </view>
+      </view>
+
+      <view class="archive-header-bar">
+        <view class="row gap-sm">
+          <text class="kicker">NO. {{record.archiveNo}}</text>
+          <text class="{{kind === 'shared' ? 'badge-slate' : 'badge-moss'}}">
+            {{kind === 'shared' ? record.spaceName + ' · ' + record.typeLabel : '个人私密档案'}}
+          </text>
+        </view>
+        <text class="text-xs text-moss font-medium" bindtap="openEditModal">编辑</text>
+      </view>
+
+      <view class="serif text-ink mt-md" style="font-size: 44rpx; line-height: 1.35;">
+        {{record.title}}
+      </view>
+
+      <view class="row gap-md mt-xs text-xs text-muted">
+        <text>{{record.occurredAt}}</text>
+        <text wx:if="{{record.location}}">· {{record.location}}</text>
+      </view>
+
+      <view class="text-base text-ink mt-md" style="white-space: pre-wrap;">
+        {{record.story}}
+      </view>
+
+      <view wx:if="{{kind === 'personal' && record.feelings}}" class="quote-block mt-md">
+        <view class="text-xs text-muted">此刻感受</view>
+        <view class="mt-xs">{{record.feelings}}</view>
+      </view>
+
+      <!-- 照片 -->
+      <view class="mt-md">
+        <view class="row-between">
+          <text class="text-xs text-muted">照片 ({{record.photos.length}})</text>
+          <view wx:if="{{kind === 'shared'}}" class="btn-outline btn-sm" bindtap="uploadSharedPhoto">
+            {{uploading ? '上传中...' : '+ 补充照片'}}
+          </view>
+          <view wx:else class="text-xs text-moss" bindtap="openEditModal">管理照片 ›</view>
+        </view>
+        <view wx:if="{{record.photos.length > 0}}" class="photo-gallery mt-sm">
+          <image
+            wx:for="{{record.photos}}"
+            wx:key="*this"
+            class="gallery-img"
+            src="{{item}}"
+            mode="aspectFill"
+            data-url="{{item}}"
+            bindtap="previewPhoto"
+          />
+        </view>
+        <view wx:else class="text-xs text-muted mt-xs">尚未附带照片。</view>
+      </view>
+    </view>
+
+    <!-- 共同经历专属：多成员各自视角独立感受 -->
+    <view wx:if="{{kind === 'shared'}}" class="paper-card paper-pad mt-md">
+      <view class="serif text-base text-ink">
+        各自眼中的回忆 ({{record.reflections.length}})
+      </view>
+      <view class="text-xs text-muted mt-xs">
+        同一段时光，每位成员都可以留下自己的独立感受。
+      </view>
+
+      <view wx:if="{{!myReflection}}" class="subtle-box mt-sm text-xs text-gold">
+        这段共同回忆里，还缺你这一面的感受——写下你记住的细节吧。
+      </view>
+
+      <view wx:for="{{record.reflections}}" wx:key="id" class="reflection-card">
+        <view class="row-between">
+          <text class="text-sm font-medium text-ink">{{item.nickname || '成员'}}</text>
+          <text wx:if="{{item.mood}}" class="badge-gold">{{item.mood}}</text>
+        </view>
+        <view class="text-sm text-sub mt-xs">{{item.personal_reflection}}</view>
+      </view>
+
+      <view class="mt-md hairline-t" style="padding-top: 22rpx;">
+        <text class="field-label">写下或更新我的感受</text>
+        <input
+          class="field-input"
+          placeholder="此刻心境（如：平静、感动）"
+          value="{{myMood}}"
+          bindinput="onMoodInput"
+        />
+        <textarea
+          class="field-textarea mt-xs"
+          style="min-height: 110rpx;"
+          placeholder="写下最打动你的那一刻..."
+          value="{{myReflection}}"
+          bindinput="onReflectionInput"
+        />
+        <view class="btn-moss mt-sm" bindtap="saveMyReflection">
+          {{savingReflection ? '保存中...' : '保存我的感受'}}
+        </view>
+      </view>
+    </view>
+
+    <!-- 纸本记忆卡片 -->
+    <view class="paper-card paper-pad mt-md">
+      <view class="row-between">
+        <view class="serif text-base text-ink">纸本记忆卡片</view>
+        <button open-type="share" class="btn-outline btn-sm" style="margin: 0;">分享好友</button>
+      </view>
+      <view class="text-xs text-muted mt-xs">
+        {{kind === 'shared' && record.reflections.length >= 2 ? '已自动排版为双视角信笺明信片，可保存到相册留念。' : '生成温暖纸本明信片，可保存到相册留念。'}}
+      </view>
+
+      <view class="row gap-md mt-md">
+        <view class="btn-moss" style="flex: 1;" bindtap="generateMemoryCard">
+          {{generatingCard ? '正在绘制...' : '生成记忆卡片'}}
+        </view>
+        <view wx:if="{{cardImagePath}}" class="btn-slate" style="flex: 1;" bindtap="saveCardToAlbum">
+          保存到相册
+        </view>
+      </view>
+
+      <view wx:if="{{cardImagePath}}" class="card-preview-box mt-md">
+        <image
+          class="card-preview-img"
+          src="{{cardImagePath}}"
+          mode="widthFix"
+          bindtap="previewCardImage"
+        />
+        <view class="text-xs text-muted mt-xs">点击卡片可全屏放大预览</view>
+      </view>
+    </view>
+
+    <!-- 删除操作（个人档案本人可删；共同经历仅发起人/管理员可见） -->
+    <view wx:if="{{kind === 'personal'}}" class="mt-lg" style="text-align: center;">
+      <view class="btn-danger" bindtap="onDeletePersonalMemory">删除这份个人档案</view>
+    </view>
+    <view wx:elif="{{record.canDelete}}" class="mt-lg" style="text-align: center;">
+      <view class="btn-danger" bindtap="onDeleteSharedExperience">删除这份共同经历</view>
+    </view>
+  </block>
+
+  <!-- 抽屉：二次编辑经历与管理照片 -->
+  <view wx:if="{{showEditModal}}" class="sheet-mask" bindtap="closeEditModal">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="serif text-lg text-ink">{{kind === 'personal' ? '编辑个人经历' : '编辑共同经历'}}</view>
+
+      <view wx:if="{{kind === 'shared'}}" class="mt-md">
+        <text class="field-label">记忆分类</text>
+        <scroll-view scroll-x class="chip-scroll" show-scrollbar="{{false}}">
+          <view
+            wx:for="{{familyTypes}}"
+            wx:key="key"
+            class="chip {{editForm.experienceType === item.key ? 'chip-active' : ''}}"
+            data-type="{{item.key}}"
+            bindtap="onSelectEditExpType"
+          >{{item.label}}</view>
+        </scroll-view>
+      </view>
+
+      <view class="mt-sm">
+        <text class="field-label">标题 *</text>
+        <input class="field-input" value="{{editForm.title}}" data-field="title" bindinput="onEditInput" />
+      </view>
+
+      <view class="row gap-md mt-sm">
+        <view style="flex: 1;">
+          <text class="field-label">日期</text>
+          <picker mode="date" value="{{editForm.occurredAt}}" bindchange="onEditDateChange">
+            <view class="field-input">{{editForm.occurredAt}}</view>
+          </picker>
+        </view>
+        <view style="flex: 1;">
+          <text class="field-label">地点</text>
+          <input class="field-input" placeholder="城市或场所" value="{{editForm.location}}" data-field="location" bindinput="onEditInput" />
+        </view>
+      </view>
+
+      <view class="mt-sm">
+        <text class="field-label">发生了什么 *</text>
+        <textarea class="field-textarea" style="min-height: 120rpx;" value="{{editForm.story}}" data-field="story" bindinput="onEditInput" />
+      </view>
+
+      <view wx:if="{{kind === 'personal'}}" class="mt-sm">
+        <text class="field-label">此刻感受（选填）</text>
+        <textarea class="field-textarea" style="min-height: 90rpx;" value="{{editForm.feelings}}" data-field="feelings" bindinput="onEditInput" />
+      </view>
+
+      <view wx:if="{{kind === 'personal'}}" class="mt-sm">
+        <text class="field-label">照片（最多 6 张）</text>
+        <view class="upload-row">
+          <view wx:for="{{editForm.photos}}" wx:key="*this" class="upload-thumb-wrap">
+            <image class="upload-thumb" src="{{item}}" mode="aspectFill" />
+            <view class="upload-del" data-idx="{{index}}" bindtap="removeEditPhoto">×</view>
+          </view>
+          <view wx:if="{{editForm.photos.length < 6}}" class="upload-add" bindtap="chooseEditPhoto">
+            <text>+</text>
+            <text>{{uploading ? '上传中' : '加照片'}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="row gap-md mt-lg">
+        <view class="btn-outline" style="flex: 1;" bindtap="closeEditModal">取消</view>
+        <view class="btn-moss" style="flex: 2;" bindtap="submitEditRecord">
+          {{savingEdit ? '保存中...' : '保存修改'}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <canvas type="2d" id="memoryCardCanvas" class="hidden-canvas"></canvas>
+</view>

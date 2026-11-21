@@ -1,0 +1,220 @@
+/* 02 探索 · 以摄影、内容与从容阅读体验为主 */
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  background-color: #FCFBF8;
+  border: 1rpx solid #E5DFD3;
+  border-radius: 10rpx;
+  padding: 16rpx 24rpx;
+  margin-top: 28rpx;
+}
+
+.search-input {
+  flex: 1;
+  font-size: 26rpx;
+  color: #1C1B18;
+}
+
+/* 精选体验横滑（统一 4:3 摄影比例） */
+.featured-scroll {
+  white-space: nowrap;
+  margin-top: 18rpx;
+}
+
+.featured-card {
+  display: inline-block;
+  width: 460rpx;
+  white-space: normal;
+  vertical-align: top;
+  margin-right: 22rpx;
+  background-color: #FCFBF8;
+  border: 1rpx solid #E7E1D6;
+  border-radius: 12rpx;
+  overflow: hidden;
+}
+
+.featured-img {
+  width: 100%;
+  height: 240rpx;
+  background-color: #E8E2D6;
+  display: block;
+}
+
+/* 分类轻量文字条 */
+.cat-scroll {
+  white-space: nowrap;
+  margin-top: 36rpx;
+  border-bottom: 1rpx solid #E6E0D4;
+}
+
+.cat-tab {
+  display: inline-block;
+  margin-right: 34rpx;
+  padding: 14rpx 2rpx 18rpx;
+  font-size: 26rpx;
+  color: #8D867B;
+  position: relative;
+}
+
+.cat-tab-active {
+  color: #1C1B18;
+  font-weight: 500;
+}
+
+.cat-tab-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4rpx;
+  background-color: #2B4236;
+  border-radius: 2rpx;
+}
+
+/* 杂志式内容流（统一 16:9 摄影，去除杂乱按钮堆砌，轻点卡片读全文与收藏） */
+.exp-card {
+  margin-bottom: 34rpx;
+}
+
+.exp-cover {
+  width: 100%;
+  height: 360rpx;
+  background-color: #E8E2D6;
+  display: block;
+}
+
+.way-box {
+  background-color: #F4F0E8;
+  border-radius: 8rpx;
+  padding: 18rpx 22rpx;
+  margin-top: 12rpx;
+  font-size: 25rpx;
+  color: #3A3732;
+}
+
+
+/* 画册 / 划卡 模式轻切换 */
+.view-toggle {
+  display: flex;
+  background-color: #ECE7DC;
+  border-radius: 10rpx;
+  padding: 5rpx;
+}
+
+.view-toggle-btn {
+  padding: 10rpx 24rpx;
+  font-size: 24rpx;
+  color: #625D54;
+  border-radius: 8rpx;
+}
+
+.view-toggle-active {
+  background-color: #FCFBF8;
+  color: #2B4236;
+  font-weight: 500;
+  box-shadow: 0 2rpx 8rpx rgba(28, 27, 24, 0.06);
+}
+
+/* 单手划卡漫游台 */
+.deck-stage {
+  position: relative;
+  margin-top: 28rpx;
+  min-height: 760rpx;
+}
+
+.deck-card-back {
+  position: absolute;
+  left: 16rpx;
+  right: 16rpx;
+  top: 20rpx;
+  background-color: #F8F5EE;
+  border: 1rpx solid #E7E1D6;
+  border-radius: 16rpx;
+  overflow: hidden;
+  transform: scale(0.96);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.deck-card-front {
+  position: relative;
+  z-index: 2;
+  background-color: #FCFBF8;
+  border: 1rpx solid #E5DFD3;
+  border-radius: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 14rpx 40rpx rgba(28, 27, 24, 0.08);
+}
+
+.deck-card-animate {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+}
+
+.deck-photo-wrap {
+  position: relative;
+}
+
+.deck-photo {
+  width: 100%;
+  height: 440rpx;
+  background-color: #E8E2D6;
+  display: block;
+}
+
+.deck-stamp-save {
+  position: absolute;
+  top: 32rpx;
+  left: 28rpx;
+  padding: 10rpx 24rpx;
+  border: 3rpx solid #2B4236;
+  border-radius: 8rpx;
+  background-color: rgba(252, 251, 248, 0.92);
+  color: #2B4236;
+  font-size: 28rpx;
+  font-weight: 600;
+  letter-spacing: 3rpx;
+  transform: rotate(-10deg);
+}
+
+.deck-stamp-pass {
+  position: absolute;
+  top: 32rpx;
+  right: 28rpx;
+  padding: 10rpx 24rpx;
+  border: 3rpx solid #8C6B48;
+  border-radius: 8rpx;
+  background-color: rgba(252, 251, 248, 0.92);
+  color: #8C6B48;
+  font-size: 28rpx;
+  font-weight: 600;
+  letter-spacing: 3rpx;
+  transform: rotate(10deg);
+}
+
+.deck-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24rpx;
+  margin-top: 34rpx;
+}
+
+.deck-action-btn {
+  padding: 20rpx 34rpx;
+  border-radius: 40rpx;
+  font-size: 25rpx;
+  text-align: center;
+  border: 1rpx solid #DED7CA;
+  background-color: #FCFBF8;
+  color: #4A463F;
+}
+
+.deck-action-primary {
+  background-color: #2B4236;
+  border-color: #2B4236;
+  color: #FCFBF8;
+  font-weight: 500;
+  padding: 22rpx 44rpx;
+}

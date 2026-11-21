@@ -1,0 +1,70 @@
+/* 共同愿望协同决策详情页 */
+
+.status-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.status-pill {
+  padding: 10rpx 20rpx;
+  border-radius: 8rpx;
+  font-size: 23rpx;
+  background-color: #F6F3EC;
+  color: #57534C;
+  border: 1rpx solid #DED7CA;
+}
+
+.status-pill-active {
+  background-color: #4B5E6D;
+  color: #FCFBF8;
+  border-color: #4B5E6D;
+}
+
+.vote-row {
+  display: flex;
+  gap: 12rpx;
+}
+
+.vote-btn {
+  flex: 1;
+  text-align: center;
+  padding: 18rpx 10rpx;
+  border-radius: 10rpx;
+  border: 1rpx solid #D8D1C4;
+  background-color: #F6F3EC;
+  font-size: 24rpx;
+  color: #1C1B18;
+}
+
+.vote-btn-active {
+  background-color: #2B4236;
+  border-color: #2B4236;
+  color: #FCFBF8;
+  font-weight: 500;
+}
+
+.voter-chip {
+  display: inline-block;
+  margin-right: 12rpx;
+  margin-top: 10rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 6rpx;
+  background-color: #F2EEE5;
+  font-size: 22rpx;
+  color: #3A3732;
+}
+
+.comment-card {
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #EDE8DF;
+}
+
+.comment-card:last-child {
+  border-bottom: none;
+}
+
+.comment-type-switch {
+  display: flex;
+  gap: 12rpx;
+}

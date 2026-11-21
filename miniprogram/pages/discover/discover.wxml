@@ -1,0 +1,229 @@
+<view class="page-wrap">
+  <!-- 顶部标题 + 画册 / 划卡 轻切换 -->
+  <view class="row-between">
+    <view class="page-title">探索</view>
+    <view class="view-toggle">
+      <view
+        class="view-toggle-btn {{viewMode === 'feed' ? 'view-toggle-active' : ''}}"
+        data-mode="feed"
+        bindtap="switchViewMode"
+      >画册</view>
+      <view
+        class="view-toggle-btn {{viewMode === 'deck' ? 'view-toggle-active' : ''}}"
+        data-mode="deck"
+        bindtap="switchViewMode"
+      >划卡</view>
+    </view>
+  </view>
+
+  <!-- ==================== 模式 A：单手划卡漫游（像翻明信片一样找灵感） ==================== -->
+  <view wx:if="{{viewMode === 'deck'}}" class="fade-in">
+    <view wx:if="{{!deckCurrent}}" class="empty-box mt-lg">
+      <view class="serif text-base text-ink">这一轮灵感已经翻完</view>
+      <view class="btn-moss btn-sm mt-md" style="display:inline-block;" bindtap="resetDeck">重新洗牌</view>
+    </view>
+
+    <block wx:else>
+      <view class="deck-stage">
+        <!-- 底层下一张预览卡 -->
+        <view wx:if="{{deckNext}}" class="deck-card-back">
+          <image class="deck-photo" src="{{deckNext.coverImage}}" mode="aspectFill" />
+          <view class="paper-pad">
+            <view class="text-xs text-muted">{{deckNext.categoryLabel}}</view>
+            <view class="serif text-lg text-ink mt-xs">{{deckNext.title}}</view>
+          </view>
+        </view>
+
+        <!-- 顶层可手势拖曳卡片 -->
+        <view
+          class="deck-card-front {{deckAnimating ? 'deck-card-animate' : ''}}"
+          style="{{deckDx || deckDy || deckAnimating ? 'transform: translate3d(' + deckDx + 'px, ' + deckDy + 'px, 0) rotate(' + deckRot + 'deg); opacity: ' + deckOpacity + ';' : ''}}"
+          bindtouchstart="onDeckTouchStart"
+          bindtouchmove="onDeckTouchMove"
+          bindtouchend="onDeckTouchEnd"
+          bindtap="openDeckCurrentDetail"
+        >
+          <view class="deck-photo-wrap">
+            <image class="deck-photo" src="{{deckCurrent.coverImage}}" mode="aspectFill" />
+            <view wx:if="{{deckDx > 24}}" class="deck-stamp-save" style="opacity: {{deckStampOpacity}};">收入图鉴</view>
+            <view wx:if="{{deckDx < -24}}" class="deck-stamp-pass" style="opacity: {{deckStampOpacity}};">换一张</view>
+          </view>
+          <view class="paper-pad">
+            <view class="row-between">
+              <text class="text-xs text-muted">{{deckCurrent.categoryLabel}} · {{deckCurrent.timeCommitment}} · {{deckCurrent.budgetRange}}</text>
+              <text wx:if="{{deckCurrent.isCollected}}" class="badge-moss">已在图鉴</text>
+            </view>
+            <view class="serif text-lg text-ink mt-xs" style="font-size: 38rpx; line-height: 1.38;">{{deckCurrent.title}}</view>
+            <view class="text-sm text-sub mt-sm" style="line-height: 1.75;">{{deckCurrent.whyWorthIt}}</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 单手底部动作条 -->
+      <view class="deck-actions">
+        <view class="deck-action-btn" hover-class="tap-active" bindtap="onDeckPass">← 换一张</view>
+        <view class="deck-action-btn" hover-class="tap-active" bindtap="openDeckCurrentDetail">看详情</view>
+        <view class="deck-action-btn deck-action-primary" hover-class="tap-active" bindtap="onDeckCollect">
+          {{deckCurrent.isCollected ? '已在图鉴 ✓' : '收入图鉴 →'}}
+        </view>
+      </view>
+
+      <view class="text-xs text-muted mt-sm" style="text-align: center;">
+        右滑收入图鉴 · 左滑换一张 · 点击卡片读完整体验
+      </view>
+    </block>
+  </view>
+
+  <!-- ==================== 模式 B：杂志画册浏览 ==================== -->
+  <view wx:else class="fade-in">
+    <!-- 极简搜索栏 + 个性化推荐入口 -->
+    <view class="search-bar">
+      <input
+        class="search-input"
+        placeholder="搜索体验或关键词"
+        value="{{keyword}}"
+        bindinput="onSearchInput"
+      />
+      <text class="text-xs text-moss font-medium" style="padding-left: 16rpx;" bindtap="goAiAdvisor">个性推荐 ›</text>
+    </view>
+
+    <!-- 精选体验横滑 -->
+    <view class="mt-lg">
+      <view class="row-between">
+        <text class="text-sm font-medium text-ink">精选体验</text>
+        <text class="text-xs text-muted" bindtap="refreshUnknownStrip">换一组 ↻</text>
+      </view>
+      <scroll-view class="featured-scroll" scroll-x="true" show-scrollbar="{{false}}">
+        <view
+          wx:for="{{unknownPicks}}"
+          wx:key="id"
+          class="featured-card"
+          hover-class="tap-active"
+          data-id="{{item.id}}"
+          bindtap="openDetailById"
+        >
+          <image class="featured-img" src="{{item.coverImage}}" mode="aspectFill" />
+          <view style="padding: 20rpx 22rpx 24rpx;">
+            <text class="text-xs text-muted">{{item.categoryLabel}} · {{item.timeCommitment}}</text>
+            <view class="serif text-base text-ink mt-xs" style="line-height: 1.45;">{{item.title}}</view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 极简下划线分类条 -->
+    <scroll-view class="cat-scroll" scroll-x="true" show-scrollbar="{{false}}">
+      <view
+        wx:for="{{categories}}"
+        wx:key="key"
+        class="cat-tab {{activeCategory === item.key ? 'cat-tab-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="onSelectCategory"
+      >{{item.name}}</view>
+    </scroll-view>
+
+    <view wx:if="{{skippedCount > 0}}" class="row-between mt-sm">
+      <text class="text-xs text-muted">已跳过 {{skippedCount}} 条体验</text>
+      <text class="text-xs text-moss" bindtap="onRestoreSkipped">恢复全部</text>
+    </view>
+
+    <!-- 摄影与阅读优先的列表流 -->
+    <view class="mt-md">
+      <view wx:if="{{visibleList.length === 0}}" class="empty-box">
+        <view class="serif text-base text-ink">没有找到符合条件的体验</view>
+        <view class="btn-outline btn-sm mt-md" style="display:inline-block;" bindtap="onResetFilter">查看全部体验</view>
+      </view>
+
+      <view
+        wx:for="{{visibleList}}"
+        wx:key="id"
+        class="paper-card exp-card"
+        hover-class="tap-active"
+        data-id="{{item.id}}"
+        bindtap="openDetailById"
+      >
+        <image class="exp-cover" src="{{item.coverImage}}" mode="aspectFill" />
+        <view class="paper-pad">
+          <view class="row-between">
+            <text class="text-xs text-muted">{{item.categoryLabel}} · {{item.timeCommitment}} · {{item.budgetRange}}</text>
+            <text wx:if="{{item.isCollected}}" class="badge-moss">已收入</text>
+          </view>
+          <view class="serif text-lg text-ink mt-xs" style="line-height: 1.42;">{{item.title}}</view>
+          <view class="text-sm text-sub mt-xs">{{item.description}}</view>
+        </view>
+      </view>
+
+      <view wx:if="{{hasMore}}" class="mt-sm" style="text-align: center;">
+        <view class="btn-outline" hover-class="tap-active" bindtap="onLoadMore">
+          继续浏览（{{visibleList.length}} / {{filteredCount}}）
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 体验详情阅读抽屉 -->
+  <view class="sheet-mask" wx:if="{{detailItem}}" bindtap="closeDetail">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="row-between">
+        <text class="badge-moss">{{detailItem.categoryLabel}}</text>
+        <view class="row gap-md">
+          <text class="text-xs text-muted" data-id="{{detailItem.id}}" bindtap="onSkipItem">暂不感兴趣</text>
+          <text class="text-xs text-ink" bindtap="closeDetail">关闭</text>
+        </view>
+      </view>
+
+      <view class="serif text-lg text-ink mt-sm" style="font-size: 38rpx; line-height: 1.4;">{{detailItem.title}}</view>
+      <image class="exp-cover mt-sm" style="border-radius: 10rpx; height: 320rpx;" src="{{detailItem.coverImage}}" mode="aspectFill" />
+
+      <view class="subtle-box mt-sm text-xs text-sub">
+        {{detailItem.timeCommitment}} · {{detailItem.budgetRange}} · {{detailItem.difficulty}}
+      </view>
+
+      <view class="mt-md">
+        <text class="field-label">体验简介</text>
+        <view class="text-sm text-ink">{{detailItem.description}}</view>
+      </view>
+
+      <view class="mt-md">
+        <text class="field-label">为什么值得尝试</text>
+        <view class="quote-block">{{detailItem.whyWorthIt}}</view>
+      </view>
+
+      <view class="mt-md">
+        <text class="field-label">实现方式</text>
+        <view class="way-box" wx:for="{{detailItem.implementationWays}}" wx:key="*this">{{item}}</view>
+      </view>
+
+      <view class="mt-md">
+        <text class="field-label">开始建议</text>
+        <view class="text-sm text-sub">{{detailItem.startAdvice}}</view>
+      </view>
+
+      <!-- 改写后收藏 -->
+      <view wx:if="{{showCustomCollect}}" class="subtle-box mt-md">
+        <text class="field-label">愿望标题</text>
+        <input class="field-input" style="background: #FCFBF8;" value="{{customForm.title}}" data-field="title" bindinput="onCustomInput" />
+        <text class="field-label mt-xs">心动理由</text>
+        <input class="field-input" style="background: #FCFBF8;" value="{{customForm.whyWantToDo}}" data-field="whyWantToDo" bindinput="onCustomInput" />
+        <text class="field-label mt-xs">预计时间（选填）</text>
+        <input class="field-input" style="background: #FCFBF8;" placeholder="如：今年秋天" value="{{customForm.targetTime}}" data-field="targetTime" bindinput="onCustomInput" />
+        <view class="btn-moss mt-sm" bindtap="submitCustomCollect">保存到我的图鉴</view>
+      </view>
+
+      <view class="row gap-sm mt-lg">
+        <view class="btn-moss" style="flex: 1;" hover-class="tap-active" data-id="{{detailItem.id}}" bindtap="onCollectPersonal">
+          {{detailItem.isCollected ? '已在图鉴 · 查看' : '收入我的图鉴'}}
+        </view>
+        <view class="btn-slate" style="flex: 1;" hover-class="tap-active" data-id="{{detailItem.id}}" bindtap="onAddToSharedSpace">
+          邀 TA 一起
+        </view>
+      </view>
+      <view class="mt-sm" style="text-align: center;">
+        <text class="text-xs text-moss" bindtap="toggleCustomCollect">
+          {{showCustomCollect ? '收起改写 ▴' : '改写后收藏 ▾'}}
+        </text>
+      </view>
+    </view>
+  </view>
+</view>

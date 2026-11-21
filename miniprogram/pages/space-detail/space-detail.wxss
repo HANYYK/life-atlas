@@ -1,0 +1,205 @@
+/* 共同图鉴详情页（Our Atlas 情感共创画室） */
+
+.space-masthead {
+  background: linear-gradient(180deg, #FBF8F1 0%, #FCFBF8 100%);
+  border-top: 6rpx solid #8C6B48;
+}
+
+.monogram-stack {
+  display: flex;
+  align-items: center;
+}
+
+.monogram-dot {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  background-color: #2B4236;
+  color: #FCFBF8;
+  border: 4rpx solid #FCFBF8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, "Songti SC", "Noto Serif SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 24rpx;
+  margin-left: -14rpx;
+}
+
+.monogram-dot:first-child {
+  margin-left: 0;
+  background-color: #8C6B48;
+}
+
+.monogram-dot-alt {
+  background-color: #4B5E6D;
+}
+
+.spark-gallery {
+  white-space: nowrap;
+  margin-top: 16rpx;
+}
+
+.spark-tile {
+  display: inline-block;
+  width: 470rpx;
+  white-space: normal;
+  vertical-align: top;
+  margin-right: 18rpx;
+  background-color: #FCFBF8;
+  border: 1rpx solid #E5DFD3;
+  border-radius: 12rpx;
+  overflow: hidden;
+}
+
+.spark-tile-img {
+  width: 100%;
+  height: 196rpx;
+  background-color: #E8E2D6;
+  display: block;
+}
+
+.resonance-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+
+.resonance-pill {
+  font-size: 21rpx;
+  padding: 6rpx 14rpx;
+  border-radius: 6rpx;
+  background-color: #F4F0E7;
+  color: #4A4640;
+}
+
+.resonance-pill-warm {
+  background-color: rgba(140, 107, 72, 0.13);
+  color: #8C6B48;
+}
+
+.resonance-pill-moss {
+  background-color: rgba(43, 66, 54, 0.1);
+  color: #2B4236;
+}
+
+.invite-banner {
+  background-color: #F2EEE5;
+  border: 1rpx solid #DDD5C6;
+  border-radius: 10rpx;
+  padding: 20rpx 22rpx;
+}
+
+.invite-code {
+  font-family: Georgia, serif;
+  font-size: 34rpx;
+  letter-spacing: 5rpx;
+  color: #1C1B18;
+  font-weight: 600;
+}
+
+.sub-tabs {
+  display: flex;
+  background-color: #EFEAE0;
+  border: 1rpx solid #E2DCD0;
+  border-radius: 10rpx;
+  padding: 6rpx;
+}
+
+.sub-tab {
+  flex: 1;
+  text-align: center;
+  padding: 14rpx 8rpx;
+  font-size: 24rpx;
+  color: #57534C;
+  border-radius: 8rpx;
+}
+
+.sub-tab-active {
+  background-color: #FCFBF8;
+  color: #1C1B18;
+  font-weight: 500;
+  box-shadow: 0 2rpx 10rpx rgba(28, 27, 24, 0.06);
+}
+
+.wish-card {
+  margin-top: 20rpx;
+}
+
+.vote-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+  margin-top: 14rpx;
+  font-size: 22rpx;
+  color: #57534C;
+}
+
+.exp-cover {
+  width: 100%;
+  height: 280rpx;
+  background-color: #EAE4D8;
+  display: block;
+}
+
+.member-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #EDE8DF;
+}
+
+.member-row:last-child {
+  border-bottom: none;
+}
+
+.member-avatar {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 50%;
+  background-color: #4B5E6D;
+  color: #FCFBF8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, serif;
+  font-size: 30rpx;
+  margin-right: 18rpx;
+  flex-shrink: 0;
+}
+
+.rec-box {
+  background-color: #F4F0E7;
+  border: 1rpx solid #DDD6C8;
+  border-radius: 10rpx;
+  padding: 22rpx;
+  margin-top: 16rpx;
+}
+
+.upload-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.upload-thumb {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 8rpx;
+  border: 1rpx solid #DDD6C8;
+}
+
+.upload-add {
+  width: 140rpx;
+  height: 140rpx;
+  border: 1rpx dashed #C9C0B1;
+  border-radius: 8rpx;
+  background-color: #F6F3EC;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #57534C;
+  font-size: 22rpx;
+}

@@ -1,0 +1,130 @@
+/* 生产级登录 / 注册 / 微信一键获取手机号 / 找回密码页 */
+
+.auth-hero {
+  padding: 18rpx 0 28rpx;
+}
+
+.mode-tabs {
+  display: flex;
+  background-color: #EFEAE0;
+  border: 1rpx solid #E2DCD0;
+  border-radius: 10rpx;
+  padding: 6rpx;
+}
+
+.mode-tab {
+  flex: 1;
+  text-align: center;
+  padding: 14rpx 0;
+  font-size: 25rpx;
+  color: #57534C;
+  border-radius: 8rpx;
+}
+
+.mode-tab-active {
+  background-color: #FCFBF8;
+  color: #1C1B18;
+  font-weight: 500;
+  box-shadow: 0 2rpx 10rpx rgba(28, 27, 24, 0.06);
+}
+
+.btn-wechat-phone {
+  width: 100%;
+  background-color: #2B4236;
+  color: #FCFBF8;
+  border-radius: 10rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  padding: 22rpx 28rpx;
+  line-height: 1.3;
+  text-align: center;
+  border: none;
+}
+
+.btn-wechat-phone::after {
+  border: none;
+}
+
+.pwd-wrap {
+  display: flex;
+  align-items: center;
+  background-color: #F6F3EC;
+  border: 1rpx solid #DED7CA;
+  border-radius: 8rpx;
+  padding-right: 20rpx;
+}
+
+.pwd-input {
+  flex: 1;
+  padding: 18rpx 22rpx;
+  font-size: 27rpx;
+  color: #1C1B18;
+  min-height: 76rpx;
+}
+
+.pwd-toggle {
+  font-size: 23rpx;
+  color: #57534C;
+  padding: 10rpx 8rpx;
+}
+
+.agree-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14rpx;
+  margin-top: 24rpx;
+}
+
+.agree-box {
+  width: 34rpx;
+  height: 34rpx;
+  border-radius: 6rpx;
+  border: 2rpx solid #2B4236;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22rpx;
+  margin-top: 4rpx;
+  flex-shrink: 0;
+}
+
+.agree-box-checked {
+  background-color: #2B4236;
+  color: #FCFBF8;
+}
+
+.divider-line {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  margin: 28rpx 0;
+  color: #8A847A;
+  font-size: 22rpx;
+}
+
+.divider-bar {
+  flex: 1;
+  height: 1rpx;
+  background-color: #E2DCD0;
+}
+
+.dev-toggle {
+  text-align: center;
+  font-size: 23rpx;
+  color: #8A847A;
+  padding: 16rpx 0;
+}
+
+.dev-grid {
+  display: flex;
+  gap: 12rpx;
+}
+
+.dev-pill {
+  flex: 1;
+  background-color: #FCFBF8;
+  border: 1rpx solid #E2DCD0;
+  border-radius: 8rpx;
+  padding: 16rpx 10rpx;
+  text-align: center;
+}

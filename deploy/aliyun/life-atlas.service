@@ -1,0 +1,14 @@
+[Unit]
+Description=Life Atlas Mini Program Backend API
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/life-atlas
+ExecStart=/usr/bin/node /opt/life-atlas/deploy/aliyun/server.mjs
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target

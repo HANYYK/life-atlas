@@ -1,0 +1,115 @@
+/* 05 我的 · 账号安全中心、生命模型、兴趣图谱与隐私控制 */
+
+.avatar-circle {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  background-color: #2B4236;
+  color: #FCFBF8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, "Songti SC", "Noto Serif SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 40rpx;
+  flex-shrink: 0;
+}
+
+.security-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #EDE8DF;
+}
+
+.security-row:last-child {
+  border-bottom: none;
+}
+
+.session-item {
+  background-color: #F6F3EC;
+  border: 1rpx solid #E2DCD0;
+  border-radius: 8rpx;
+  padding: 18rpx 20rpx;
+  margin-top: 14rpx;
+}
+
+.account-grid {
+  display: flex;
+  gap: 14rpx;
+}
+
+.account-pill {
+  flex: 1;
+  background-color: #F6F3EC;
+  border: 1rpx solid #DED7CA;
+  border-radius: 10rpx;
+  padding: 18rpx 12rpx;
+  text-align: center;
+}
+
+.account-pill-active {
+  background-color: #2B4236;
+  border-color: #2B4236;
+  color: #FCFBF8;
+}
+
+.account-sub {
+  font-size: 20rpx;
+  margin-top: 4rpx;
+  color: #8A847A;
+}
+
+.account-pill-active .account-sub {
+  color: rgba(252, 251, 248, 0.78);
+}
+
+.model-card {
+  background-color: #F6F3EC;
+  border: 1rpx solid #E2DCD0;
+  border-radius: 10rpx;
+  padding: 20rpx;
+  margin-top: 16rpx;
+}
+
+.interest-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #EDE8DF;
+}
+
+.interest-row:last-child {
+  border-bottom: none;
+}
+
+.notif-item {
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #EDE8DF;
+}
+
+.notif-item:last-child {
+  border-bottom: none;
+}
+
+.unread-dot {
+  display: inline-block;
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background-color: #8C6B48;
+  margin-right: 10rpx;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #EDE8DF;
+}
+
+.setting-row:last-child {
+  border-bottom: none;
+}

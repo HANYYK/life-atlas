@@ -1,0 +1,178 @@
+/* 01 首页 · 生活方式杂志封面级排版，充裕留白、一次只关注最重要的事 */
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 24rpx;
+}
+
+.brand-mark {
+  font-family: Georgia, "Songti SC", "Noto Serif SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 32rpx;
+  letter-spacing: 2rpx;
+  color: #1C1B18;
+}
+
+.avatar-btn {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 50%;
+  background-color: #2B4236;
+  color: #FCFBF8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, "Songti SC", "Noto Serif SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 28rpx;
+}
+
+.avatar-guest {
+  padding: 10rpx 24rpx;
+  border-radius: 8rpx;
+  border: 1rpx solid #D8D1C4;
+  color: #1C1B18;
+  font-size: 23rpx;
+  background-color: #FCFBF8;
+}
+
+.hero-greeting {
+  margin-top: 8rpx;
+}
+
+.manifesto-line {
+  font-size: 24rpx;
+  color: #625D54;
+  margin-top: 14rpx;
+  line-height: 1.8;
+}
+
+/* 3 & 4. 今日人生体验推荐主图 + 灵感正文（杂志跨页感） */
+.feature-card {
+  margin-top: 40rpx;
+}
+
+.feature-photo-box {
+  position: relative;
+  width: 100%;
+  height: 430rpx;
+  background-color: #E8E2D6;
+  overflow: hidden;
+}
+
+.feature-photo {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.feature-refresh {
+  position: absolute;
+  top: 22rpx;
+  right: 22rpx;
+  background-color: rgba(28, 27, 24, 0.52);
+  color: #FCFBF8;
+  font-size: 22rpx;
+  padding: 8rpx 20rpx;
+  border-radius: 8rpx;
+}
+
+.feature-meta {
+  font-size: 22rpx;
+  color: #8D867B;
+  letter-spacing: 1rpx;
+}
+
+.feature-title {
+  font-family: Georgia, "Songti SC", "Noto Serif SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 38rpx;
+  line-height: 1.42;
+  color: #1C1B18;
+  margin-top: 14rpx;
+}
+
+.feature-lead {
+  font-size: 26rpx;
+  color: #5E5950;
+  margin-top: 14rpx;
+  line-height: 1.75;
+}
+
+.feature-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 30rpx;
+  padding-top: 24rpx;
+  border-top: 1rpx solid #EDE7DC;
+}
+
+/* 5. 主要探索入口（克制、一眼可见） */
+.explore-entry {
+  margin-top: 44rpx;
+  padding: 32rpx 34rpx;
+  background-color: #2B4236;
+  color: #FCFBF8;
+  border-radius: 12rpx;
+}
+
+.explore-sub {
+  font-size: 23rpx;
+  color: rgba(252, 251, 248, 0.78);
+  margin-top: 8rpx;
+}
+
+.advisor-link-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18rpx;
+  padding: 20rpx 26rpx;
+  background-color: #FCFBF8;
+  border: 1rpx solid #E7E1D6;
+  border-radius: 10rpx;
+}
+
+/* 6 & 7. 我的图鉴概览 & 我们的共同图鉴概览（清晰视觉区分，绝不堆叠小卡片） */
+.atlas-overview {
+  margin-top: 52rpx;
+}
+
+.overview-card-my {
+  padding: 34rpx 32rpx;
+  background-color: #FCFBF8;
+  border: 1rpx solid #E7E1D6;
+  border-left: 6rpx solid #2B4236;
+  border-radius: 12rpx;
+}
+
+.overview-card-our {
+  margin-top: 24rpx;
+  padding: 34rpx 32rpx;
+  background-color: #FAF6EE;
+  border: 1rpx solid #E5DDD0;
+  border-left: 6rpx solid #4B5E6D;
+  border-radius: 12rpx;
+}
+
+/* 8. 最近经历 */
+.recent-section {
+  margin-top: 56rpx;
+}
+
+.memory-row {
+  padding: 30rpx 0;
+  border-bottom: 1rpx solid #E6E0D4;
+}
+
+.memory-row:last-child {
+  border-bottom: none;
+}
+
+.memory-photo {
+  width: 156rpx;
+  height: 118rpx;
+  border-radius: 8rpx;
+  background-color: #E8E2D6;
+  flex-shrink: 0;
+}

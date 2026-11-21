@@ -1,0 +1,44 @@
+/* AI 人生探索引擎页（明确透明标注服务模式，非聊天机器人堆砌） */
+
+.mode-banner {
+  background-color: #EFEAE0;
+  border: 1rpx solid #DCD4C4;
+  border-radius: 10rpx;
+  padding: 20rpx 22rpx;
+}
+
+.tab-bar {
+  display: flex;
+  background-color: #EFEAE0;
+  border: 1rpx solid #E2DCD0;
+  border-radius: 10rpx;
+  padding: 6rpx;
+}
+
+.tab-btn {
+  flex: 1;
+  text-align: center;
+  padding: 14rpx 0;
+  font-size: 25rpx;
+  color: #57534C;
+  border-radius: 8rpx;
+}
+
+.tab-btn-active {
+  background-color: #FCFBF8;
+  color: #1C1B18;
+  font-weight: 500;
+  box-shadow: 0 2rpx 10rpx rgba(28, 27, 24, 0.06);
+}
+
+.rec-card {
+  margin-top: 22rpx;
+}
+
+.review-quote {
+  border-left: 5rpx solid #8C6B48;
+  background-color: #F4EFE4;
+  padding: 22rpx;
+  border-top-right-radius: 8rpx;
+  border-bottom-right-radius: 8rpx;
+}

@@ -1,0 +1,185 @@
+<view class="page-wrap">
+  <view class="page-title">人生探索顾问</view>
+  <view class="page-subtitle">
+    结合你的兴趣偏好与当下节奏提供建议，所有观察均可随时改删。
+  </view>
+
+  <!-- 三大功能页签：个性推荐 / 人生访谈 / 阶段回顾 -->
+  <view class="tab-bar mt-md">
+    <view
+      class="tab-btn {{activeTab === 'recommend' ? 'tab-btn-active' : ''}}"
+      data-tab="recommend"
+      bindtap="switchTab"
+    >个性推荐</view>
+    <view
+      class="tab-btn {{activeTab === 'interview' ? 'tab-btn-active' : ''}}"
+      data-tab="interview"
+      bindtap="switchTab"
+    >轻访谈</view>
+    <view
+      class="tab-btn {{activeTab === 'review' ? 'tab-btn-active' : ''}}"
+      data-tab="review"
+      bindtap="switchTab"
+    >阶段回顾</view>
+  </view>
+
+  <!-- Tab 1：个性化探索推荐 -->
+  <block wx:if="{{activeTab === 'recommend'}}">
+    <view class="paper-card paper-pad mt-md">
+      <view class="serif text-base text-ink">当下的时间与预算（选填）</view>
+
+      <view class="row gap-md mt-sm">
+        <view style="flex: 1;">
+          <text class="field-label">可用时间</text>
+          <input
+            class="field-input"
+            placeholder="例如：本周末半天"
+            value="{{timeHint}}"
+            bindinput="onTimeInput"
+          />
+        </view>
+        <view style="flex: 1;">
+          <text class="field-label">预算范围</text>
+          <input
+            class="field-input"
+            placeholder="例如：200 元以内"
+            value="{{budgetHint}}"
+            bindinput="onBudgetInput"
+          />
+        </view>
+      </view>
+
+      <view class="btn-moss mt-md" bindtap="runRecommendations">
+        {{loadingRecs ? '正在为你寻找灵感...' : '生成三维度探索建议'}}
+      </view>
+    </view>
+
+    <view wx:for="{{recommendations}}" wx:key="id" class="paper-card paper-pad rec-card">
+      <view class="row-between">
+        <text class="{{item.badgeClass}}">{{item.typeLabel}}</text>
+        <text class="text-xs text-muted">个性化建议</text>
+      </view>
+      <view class="serif text-lg text-ink mt-xs">{{item.title}}</view>
+      <view class="quote-block mt-sm text-xs">
+        <text class="font-medium">推荐理由：</text>{{item.reason}}
+      </view>
+
+      <view class="row gap-sm mt-md">
+        <view
+          class="btn-moss btn-sm"
+          style="flex: 2;"
+          data-idx="{{index}}"
+          bindtap="collectRecToMyList"
+        >{{item.collected ? '已收入个人清单 ✓' : '+ 收藏到我的清单'}}</view>
+        <view
+          class="btn-outline btn-sm"
+          style="flex: 1;"
+          data-id="{{item.id}}"
+          data-type="interested"
+          bindtap="sendFeedback"
+        >感兴趣</view>
+        <view
+          class="btn-outline btn-sm"
+          style="flex: 1;"
+          data-id="{{item.id}}"
+          data-type="not_relevant"
+          bindtap="sendFeedback"
+        >不相关</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- Tab 2：轻访谈 -->
+  <block wx:elif="{{activeTab === 'interview'}}">
+    <view class="paper-card paper-pad mt-md">
+      <view class="serif text-base text-ink">四道轻柔的问题</view>
+      <view class="text-xs text-muted mt-xs">
+        回答会记入你的个人生命模型，随时可在「我的」修改或删除。
+      </view>
+
+      <view class="mt-md">
+        <text class="field-label">1. 你目前正处在一个怎样的人生阶段？</text>
+        <input
+          class="field-input"
+          placeholder="例如：工作第四年，想在下班后重建生活秩序"
+          value="{{interview.currentStage}}"
+          data-field="currentStage"
+          bindinput="onInterviewInput"
+        />
+      </view>
+
+      <view class="mt-sm">
+        <text class="field-label">2. 最近让你隐约产生好奇的事物或领域？</text>
+        <input
+          class="field-input"
+          placeholder="例如：徒步、陶艺、旧书店、学做一顿拿手家常菜"
+          value="{{interview.curiosity}}"
+          data-field="curiosity"
+          bindinput="onInterviewInput"
+        />
+      </view>
+
+      <view class="mt-sm">
+        <text class="field-label">3. 如果有一个不被打扰的周末，你最理想地会怎么度过？</text>
+        <textarea
+          class="field-textarea"
+          style="min-height: 110rpx;"
+          placeholder="描述一个让你感到松弛与充实的画面..."
+          value="{{interview.idealWeekend}}"
+          data-field="idealWeekend"
+          bindinput="onInterviewInput"
+        />
+      </view>
+
+      <view class="mt-sm">
+        <text class="field-label">4. 当下可支配的时间与预算节奏？</text>
+        <input
+          class="field-input"
+          placeholder="例如：每周半天自由时间，单次体验 300 元内更轻松"
+          value="{{interview.budgetOrTime}}"
+          data-field="budgetOrTime"
+          bindinput="onInterviewInput"
+        />
+      </view>
+
+      <view class="btn-moss mt-md" bindtap="submitInterview">
+        {{submittingInterview ? '正在整理进生命模型...' : '完成访谈并写入个人生命模型'}}
+      </view>
+
+      <view wx:if="{{interviewResult}}" class="subtle-box mt-md text-xs text-sub">
+        <view class="font-medium text-moss">已写入 {{interviewResult.savedCount}} 条生命模型记录</view>
+        <view class="mt-xs">{{interviewResult.notice}}</view>
+        <view class="btn-outline btn-sm mt-sm" bindtap="goMePage">前往「我的」查看/编辑生命模型</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- Tab 3：阶段回顾 -->
+  <block wx:else>
+    <view class="paper-card paper-pad mt-md">
+      <view class="serif text-base text-ink">阶段性人生回顾</view>
+      <view class="text-xs text-muted mt-xs">
+        看看这段时间里，你走过的路与兴趣的变化。
+      </view>
+
+      <view class="btn-moss mt-md" bindtap="runLifeReview">
+        {{loadingReview ? '整理中...' : '生成阶段回顾'}}
+      </view>
+
+      <view wx:if="{{review}}" class="mt-md">
+        <view class="serif text-lg text-ink">{{review.headline}}</view>
+        <view class="text-sm text-sub mt-sm">{{review.summary}}</view>
+
+        <view class="quote-block mt-md text-sm">
+          <view class="text-xs text-muted">兴趣与心境流转观察</view>
+          <view class="mt-xs">{{review.interestShift}}</view>
+        </view>
+
+        <view class="review-quote mt-md text-sm text-ink">
+          <view class="text-xs text-gold">留给下一段旅程的小问题</view>
+          <view class="mt-xs">{{review.gentlePrompt}}</view>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

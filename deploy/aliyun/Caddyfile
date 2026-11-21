@@ -1,0 +1,6 @@
+# 将下面的 api.your-domain.com 替换为你完成阿里云 ICP 备案后的正式域名
+# Caddy 会自动免费申请并永久自动续签 Let's Encrypt HTTPS (TLS 1.2/1.3) 证书
+api.your-domain.com {
+    encode gzip
+    reverse_proxy 127.0.0.1:3080
+}

@@ -1,0 +1,317 @@
+<view class="page-wrap">
+  <view wx:if="{{loading}}" class="skeleton-card">
+    <view class="skeleton-line skeleton-line-sm"></view>
+    <view class="skeleton-line skeleton-line-lg mt-sm"></view>
+    <view class="skeleton-line mt-md"></view>
+    <view class="skeleton-line" style="width: 72%;"></view>
+  </view>
+
+  <view wx:elif="{{errorMsg}}" class="empty-box">
+    <view class="serif text-lg text-ink">无法访问该共同愿望</view>
+    <view class="text-sm text-sub mt-xs">{{errorMsg}}</view>
+    <view class="btn-outline mt-md" bindtap="goBack">返回</view>
+  </view>
+
+  <block wx:elif="{{wish}}">
+    <!-- 主信息卡片 -->
+    <view class="paper-card paper-pad fade-in">
+      <view class="row-between">
+        <text class="badge-gold">{{wish.status}}</text>
+        <text wx:if="{{wish.canEdit}}" class="text-xs text-slate font-medium" bindtap="openEditModal">编辑</text>
+      </view>
+      <view class="serif text-lg text-ink mt-sm" style="font-size: 40rpx;">{{wish.title}}</view>
+      <view class="text-xs text-muted mt-xs">{{wish.proposer_name || '成员'}} 提议</view>
+      <view wx:if="{{wish.description}}" class="text-sm text-sub mt-sm">{{wish.description}}</view>
+
+      <view class="row gap-md mt-sm text-xs text-sub">
+        <text wx:if="{{wish.target_time}}">时间：{{wish.target_time}}</text>
+        <text wx:if="{{wish.budget}}">预算：{{wish.budget}}</text>
+      </view>
+
+      <!-- 状态流转 -->
+      <view class="mt-md">
+        <text class="field-label">当前进展</text>
+        <view class="status-grid">
+          <view
+            wx:for="{{statuses}}"
+            wx:key="*this"
+            class="status-pill {{wish.status === item ? 'status-pill-active' : ''}}"
+            data-status="{{item}}"
+            bindtap="onChangeStatus"
+          >{{item}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 成员表态 -->
+    <view class="paper-card paper-pad mt-md">
+      <view class="serif text-base text-ink">成员表态</view>
+
+      <view class="vote-row mt-sm">
+        <view
+          class="vote-btn {{wish.myVote === 'interested' ? 'vote-btn-active' : ''}}"
+          hover-class="tap-active"
+          data-vote="interested"
+          bindtap="onVote"
+        >♥ 我也心动</view>
+        <view
+          class="vote-btn {{wish.myVote === 'approve' ? 'vote-btn-active' : ''}}"
+          hover-class="tap-active"
+          data-vote="approve"
+          bindtap="onVote"
+        >✦ 约定成行</view>
+        <view
+          class="vote-btn {{wish.myVote === 'suggest_change' ? 'vote-btn-active' : ''}}"
+          hover-class="tap-active"
+          data-vote="suggest_change"
+          bindtap="onVote"
+        >✎ 聊聊细节</view>
+      </view>
+
+      <view wx:if="{{votes.length > 0}}" class="mt-sm">
+        <view>
+          <view wx:for="{{votes}}" wx:key="id" class="voter-chip">
+            {{item.nickname || '成员'}} · {{item.voteLabel}}
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 共同行动计划 -->
+    <view class="paper-card paper-pad mt-md">
+      <view class="row-between">
+        <view class="serif text-base text-ink">行动计划</view>
+        <view class="btn-outline btn-sm" bindtap="savePlanNotes">保存</view>
+      </view>
+      <textarea
+        class="field-textarea mt-sm"
+        style="min-height: 100rpx;"
+        placeholder="记下时间安排、分工或需要准备的小事..."
+        value="{{planNotes}}"
+        bindinput="onPlanNotesInput"
+      />
+    </view>
+
+    <!-- 方案 C：共同愿望长按 0.8 秒蓄力盖章台（压印转入共同经历） -->
+    <view
+      class="seal-ritual-card mt-md {{sealPressing ? 'seal-ritual-card-our-pressing' : ''}}"
+    >
+      <view wx:if="{{sealStamped}}" class="seal-gold-sheen"></view>
+      <view style="flex: 1; min-width: 0;">
+        <text class="text-xs text-slate font-medium">压印归档 · 转入共同经历</text>
+        <view class="serif text-base text-ink mt-xs">
+          {{sealStamped || wish.status === '已经实现' ? '已盖章封存为共同经历' : '一起完成了这件事？'}}
+        </view>
+        <view class="text-xs text-sub mt-xs" style="line-height: 1.65;">
+          <block wx:if="{{sealPressing}}">正在蓄力落墨，请按住不放 · {{sealPercent}}%</block>
+          <block wx:elif="{{sealStamped}}">已落墨封存 {{sealedArchiveNo}}，正在打开记忆卡…</block>
+          <block wx:elif="{{wish.status === '已经实现'}}">已留存在你们的共同经历档案中，也可各自补充感受。</block>
+          <block wx:else>按住右侧印章 0.8 秒，盖上「共同珍藏」邮戳转入共同经历。</block>
+        </view>
+        <view class="mt-sm">
+          <text class="text-xs text-slate font-medium" bindtap="openAchieveModal">
+            {{wish.status === '已经实现' ? '再补写一份共同经历 ›' : '先填写详细经过再封存 ›'}}
+          </text>
+        </view>
+      </view>
+
+      <view
+        class="seal-ring"
+        style="background: conic-gradient(#4B5E6D {{sealStamped || wish.status === '已经实现' ? 360 : sealDeg}}deg, #E5DFD3 0deg);"
+        catchtouchstart="onSealTouchStart"
+        catchtouchmove="onSealTouchMove"
+        catchtouchend="onSealTouchEnd"
+        catchtouchcancel="onSealTouchCancel"
+      >
+        <view
+          class="seal-disc seal-disc-our {{sealPressing ? 'seal-disc-pressing' : ''}} {{sealStamped || wish.status === '已经实现' ? 'seal-disc-our-stamped' : ''}}"
+        >
+          <block wx:if="{{sealStamped || wish.status === '已经实现'}}">
+            <text class="seal-disc-title">共同珍藏</text>
+            <text class="seal-disc-sub">{{sealStampDate || '已归档'}}</text>
+          </block>
+          <block wx:elif="{{sealPressing}}">
+            <text class="seal-disc-title">蓄力中</text>
+            <text class="seal-disc-sub">{{sealPercent}}%</text>
+          </block>
+          <block wx:else>
+            <text class="seal-disc-title">长按盖章</text>
+            <text class="seal-disc-sub">0.8 秒入档</text>
+          </block>
+        </view>
+      </view>
+    </view>
+
+    <!-- 协作备注与计划补充（个人主体工具型协作表述） -->
+    <view class="paper-card paper-pad mt-md">
+      <view class="serif text-base text-ink">协作备注 ({{comments.length}})</view>
+
+      <view wx:if="{{comments.length === 0}}" class="subtle-box mt-sm text-xs text-sub">
+        还没有协作备注，补充时间、预算或细节想法吧。
+      </view>
+
+      <view wx:for="{{comments}}" wx:key="id" class="comment-card">
+        <view class="row-between">
+          <view class="row gap-sm">
+            <text class="text-sm font-medium text-ink">{{item.nickname || '成员'}}</text>
+            <text class="{{item.comment_type === 'suggestion' ? 'badge-gold' : 'badge-muted'}}">
+              {{item.comment_type === 'suggestion' ? '调整建议' : '计划备注'}}
+            </text>
+          </view>
+          <text class="text-xs text-muted">{{item.shortTime}}</text>
+        </view>
+        <view class="text-sm text-sub mt-xs">{{item.content}}</view>
+      </view>
+
+      <view class="mt-md hairline-t" style="padding-top: 20rpx;">
+        <view class="comment-type-switch">
+          <view
+            class="chip {{commentType === 'comment' ? 'chip-active' : ''}}"
+            data-type="comment"
+            bindtap="onSelectCommentType"
+          >计划备注</view>
+          <view
+            class="chip {{commentType === 'suggestion' ? 'chip-active' : ''}}"
+            data-type="suggestion"
+            bindtap="onSelectCommentType"
+          >调整建议</view>
+        </view>
+        <textarea
+          class="field-textarea mt-xs"
+          style="min-height: 96rpx;"
+          placeholder="{{commentType === 'suggestion' ? '补充时间、预算或路线调整建议...' : '记下分工、交通或行前备忘...'}}"
+          value="{{commentText}}"
+          bindinput="onCommentInput"
+        />
+        <view class="btn-slate mt-sm" bindtap="submitComment">添加备注</view>
+      </view>
+    </view>
+
+    <!-- 仅发起人或管理员可见删除按钮（同清单成员均可编辑） -->
+    <view wx:if="{{wish.canDelete}}" class="mt-lg" style="text-align: center;">
+      <view class="btn-danger" bindtap="onDeleteSharedWish">删除此共同愿望</view>
+    </view>
+  </block>
+
+  <!-- 抽屉 A：编辑共同愿望（发起人/管理员） -->
+  <view wx:if="{{showEditModal}}" class="sheet-mask" bindtap="closeModal">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="serif text-lg text-ink">编辑共同愿望</view>
+
+      <view class="mt-md">
+        <text class="field-label">愿望标题 *</text>
+        <input class="field-input" value="{{editForm.title}}" data-field="title" bindinput="onEditInput" />
+      </view>
+      <view class="mt-sm">
+        <text class="field-label">说明</text>
+        <textarea class="field-textarea" style="min-height: 96rpx;" value="{{editForm.description}}" data-field="description" bindinput="onEditInput" />
+      </view>
+      <view class="row gap-md mt-sm">
+        <view style="flex: 1;">
+          <text class="field-label">预计时间</text>
+          <input class="field-input" value="{{editForm.targetTime}}" data-field="targetTime" bindinput="onEditInput" />
+        </view>
+        <view style="flex: 1;">
+          <text class="field-label">预算参考</text>
+          <input class="field-input" value="{{editForm.budget}}" data-field="budget" bindinput="onEditInput" />
+        </view>
+      </view>
+
+      <view class="row gap-md mt-lg">
+        <view class="btn-outline" style="flex: 1;" bindtap="closeModal">取消</view>
+        <view class="btn-moss" style="flex: 2;" bindtap="submitEditWish">保存</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 抽屉 B：封存为共同经历档案 -->
+  <view wx:if="{{showAchieveModal}}" class="sheet-mask" bindtap="closeModal">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="serif text-lg text-ink">封存为共同经历</view>
+      <view class="text-xs text-muted mt-xs">
+        保存后将自动标记为「已经实现」，其他成员随后也能补充各自感受。
+      </view>
+
+      <view class="mt-md">
+        <text class="field-label">记忆分类</text>
+        <scroll-view scroll-x class="chip-scroll" show-scrollbar="{{false}}">
+          <view
+            wx:for="{{familyTypes}}"
+            wx:key="key"
+            class="chip {{expForm.experienceType === item.key ? 'chip-active' : ''}}"
+            data-type="{{item.key}}"
+            bindtap="onSelectExpType"
+          >{{item.label}}</view>
+        </scroll-view>
+      </view>
+
+      <view class="row gap-md mt-sm">
+        <view style="flex: 1;">
+          <text class="field-label">日期</text>
+          <picker mode="date" value="{{expForm.occurredAt}}" bindchange="onExpDateChange">
+            <view class="field-input">{{expForm.occurredAt}}</view>
+          </picker>
+        </view>
+        <view style="flex: 1;">
+          <text class="field-label">地点</text>
+          <input class="field-input" placeholder="城市或场所" value="{{expForm.location}}" data-field="location" bindinput="onExpInput" />
+        </view>
+      </view>
+
+      <view class="mt-sm">
+        <text class="field-label">发生了什么 *</text>
+        <textarea class="field-textarea" style="min-height: 100rpx;" placeholder="记下你们一起实现的经过..." value="{{expForm.summary}}" data-field="summary" bindinput="onExpInput" />
+      </view>
+
+      <view class="mt-sm">
+        <text class="field-label">我的感受（选填）</text>
+        <textarea class="field-textarea" style="min-height: 90rpx;" placeholder="属于你的这一面回忆..." value="{{expForm.myReflection}}" data-field="myReflection" bindinput="onExpInput" />
+      </view>
+
+      <view class="row gap-md mt-lg">
+        <view class="btn-outline" style="flex: 1;" bindtap="closeModal">取消</view>
+        <view class="btn-moss" style="flex: 2;" bindtap="submitAchieveExp">封存</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 抽屉 C：0.8 秒盖章完成后的轻补录卡（写下属于你的这一面感受） -->
+  <view wx:if="{{showPostSealSheet}}" class="sheet-mask" bindtap="closePostSealSheet">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <text class="badge-slate">✓ 已盖章转入共同经历 · {{sealedArchiveNo}}</text>
+      <view class="serif text-lg text-ink mt-xs">写下属于你的这一面感受？</view>
+      <view class="text-xs text-sub mt-xs">
+        《{{wish.title}}》已自动归档并通知同行成员，进入档案页还可以转发邀 TA 写下双视角回忆。
+      </view>
+
+      <view class="mt-md">
+        <input
+          class="field-input"
+          placeholder="此刻心境（选填，如：松弛、心动、暖意）"
+          value="{{postSealMood}}"
+          bindinput="onPostSealMoodInput"
+        />
+      </view>
+
+      <view class="mt-sm">
+        <textarea
+          class="field-textarea"
+          style="min-height: 110rpx;"
+          placeholder="同一段时光，你记住的最深细节是什么（选填）..."
+          value="{{postSealReflection}}"
+          bindinput="onPostSealReflectionInput"
+        />
+      </view>
+
+      <view class="row gap-md mt-lg">
+        <view class="btn-outline" style="flex: 1;" bindtap="closePostSealSheet">先收好</view>
+        <view class="btn-slate" style="flex: 2;" bindtap="savePostSealAndView">
+          {{savingPostSeal ? '保存中...' : (postSealReflection ? '保存并查看档案 ›' : '直接查看共同档案 ›')}}
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

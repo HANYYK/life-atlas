@@ -1,0 +1,421 @@
+<view class="page-wrap">
+  <!-- 未登录态 -->
+  <view wx:if="{{!isLoggedIn}}" class="paper-card paper-pad">
+    <text class="kicker">PROFILE</text>
+    <view class="page-title">登录 Life Atlas</view>
+    <view class="page-subtitle">
+      一个人可以探索世界，两个人可以创造回忆，一家人可以留下属于彼此的共同人生。
+    </view>
+    <view class="btn-moss mt-lg" hover-class="tap-active" bindtap="goAuthPage">登录 / 注册</view>
+  </view>
+
+  <block wx:else>
+    <!-- 1. 个人资料（克制清爽，不重复展示图鉴统计） -->
+    <view class="paper-card paper-pad">
+      <view class="row gap-md">
+        <view class="avatar-circle">{{avatarInitial}}</view>
+        <view style="flex: 1;">
+          <view class="row-between">
+            <view class="serif text-lg text-ink">{{user.nickname || '旅人'}}</view>
+            <text class="text-xs text-moss font-medium" bindtap="openProfileModal">编辑资料</text>
+          </view>
+          <view class="text-xs text-muted mt-xs">
+            {{user.lifeStage || '按自己的步调生活'}}
+          </view>
+          <view class="text-xs text-sub mt-xs">
+            {{user.motto || '不追赶别人的时钟，只收集真正让自己心动的人生体验。'}}
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 2. 个人生命模型 -->
+    <view class="paper-card paper-pad mt-md">
+      <view class="row-between">
+        <view class="serif text-base text-ink">个人生命模型</view>
+        <text class="text-xs text-moss font-medium" bindtap="openAddModelModal">+ 新增</text>
+      </view>
+      <view class="text-xs text-muted mt-xs">
+        区分自述、行为与温和观察；任何一条均可修改或删除。
+      </view>
+
+      <scroll-view wx:if="{{lifeModels.length > 0}}" scroll-x class="chip-scroll mt-sm" show-scrollbar="{{false}}">
+        <view class="chip {{modelFilter === 'all' ? 'chip-active' : ''}}" data-src="all" bindtap="onFilterModels">全部</view>
+        <view class="chip {{modelFilter === 'explicit' ? 'chip-active' : ''}}" data-src="explicit" bindtap="onFilterModels">我的自述</view>
+        <view class="chip {{modelFilter === 'behavior' ? 'chip-active' : ''}}" data-src="behavior" bindtap="onFilterModels">行为轨迹</view>
+        <view class="chip {{modelFilter === 'ai_inferred' ? 'chip-active' : ''}}" data-src="ai_inferred" bindtap="onFilterModels">温和观察</view>
+      </scroll-view>
+
+      <view wx:if="{{filteredLifeModels.length === 0}}" class="subtle-box mt-sm text-xs text-sub">
+        还没有记录，点击「+ 新增自述」，或前往探索页中的灵感助手完成一次轻访谈。
+      </view>
+
+      <view wx:for="{{filteredLifeModels}}" wx:key="id" class="model-card">
+        <view class="row-between">
+          <view class="row gap-sm">
+            <text class="badge-muted">{{item.dimensionLabel}}</text>
+            <text class="{{item.sourceBadgeClass}}">{{item.sourceLabel}}</text>
+          </view>
+          <view class="row gap-sm">
+            <text class="text-xs text-moss" data-id="{{item.id}}" bindtap="openEditModelModal">编辑</text>
+            <text class="text-xs" style="color: #9E3B33;" data-id="{{item.id}}" bindtap="onDeleteModel">删除</text>
+          </view>
+        </view>
+        <view class="text-sm text-ink mt-xs">{{item.content}}</view>
+      </view>
+    </view>
+
+    <!-- 3. 兴趣设置 -->
+    <view class="paper-card paper-pad mt-md">
+      <view class="row-between">
+        <view class="serif text-base text-ink">兴趣设置</view>
+        <text class="text-xs text-moss font-medium" bindtap="openAddInterestModal">+ 添加</text>
+      </view>
+      <view class="text-xs text-muted mt-xs">
+        仅打开共享开关的兴趣，会用于共同图鉴推荐。
+      </view>
+
+      <view wx:if="{{interests.length === 0}}" class="subtle-box mt-sm text-xs text-sub">
+        添加几个你最近好奇的方向，比如：胶片摄影、海岛徒步、手冲咖啡。
+      </view>
+
+      <view wx:for="{{interests}}" wx:key="id" class="interest-row">
+        <view style="flex: 1; padding-right: 16rpx;">
+          <view class="row gap-sm">
+            <text class="text-sm text-ink font-medium">{{item.tag}}</text>
+            <text class="badge-muted">{{item.categoryLabel}}</text>
+          </view>
+          <view class="text-xs text-muted mt-xs">
+            {{item.shared_for_co_ai ? '已允许用于共同灵感推荐' : '仅自己可见'}}
+          </view>
+        </view>
+        <view class="row gap-sm">
+          <switch
+            checked="{{item.shared_for_co_ai === 1}}"
+            color="#2B4236"
+            data-id="{{item.id}}"
+            bindchange="onToggleInterestShare"
+          />
+          <text class="text-xs" style="color: #9E3B33;" data-id="{{item.id}}" bindtap="onDeleteInterest">删</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 4. 我的共同图鉴 -->
+    <view class="paper-card paper-pad mt-md">
+      <view class="row-between">
+        <view class="serif text-base text-ink">我的共同图鉴</view>
+        <text class="text-xs text-slate font-medium" bindtap="goOurAtlas">前往 ›</text>
+      </view>
+
+      <view wx:if="{{mySpaces.length === 0}}" class="subtle-box mt-sm text-xs text-sub">
+        还没有加入共同图鉴。
+      </view>
+
+      <view
+        wx:for="{{mySpaces}}"
+        wx:key="id"
+        class="security-row"
+        data-id="{{item.id}}"
+        bindtap="goSpaceDetail"
+      >
+        <view>
+          <view class="text-sm text-ink font-medium">{{item.name}}</view>
+          <view class="text-xs text-muted mt-xs">{{item.typeLabel}} · {{item.member_count}}/{{item.max_members || 6}} 人 · 邀请码 {{item.invite_code}}</view>
+        </view>
+        <text class="text-xs text-muted">管理 ›</text>
+      </view>
+    </view>
+
+    <!-- 5. 隐私与数据管理 -->
+    <view class="paper-card paper-pad mt-md">
+      <view class="serif text-base text-ink">隐私与数据</view>
+
+      <view class="setting-row mt-xs">
+        <view style="flex: 1; padding-right: 16rpx;">
+          <view class="text-sm text-ink">个人图鉴默认私密</view>
+          <view class="text-xs text-muted">个人愿望、备注和个人经历绝不自动同步给他人</view>
+        </view>
+        <switch checked="{{user.privacyPrivateByDefault}}" color="#2B4236" bindchange="onToggleDefaultPrivate" />
+      </view>
+
+      <view class="setting-row">
+        <view style="flex: 1; padding-right: 16rpx;">
+          <view class="text-sm text-ink">允许参与共同灵感推荐</view>
+          <view class="text-xs text-muted">关闭后，你的兴趣将不再参与任何共同图鉴推荐</view>
+        </view>
+        <switch checked="{{user.allowSharedAiRecommendation}}" color="#2B4236" bindchange="onToggleGlobalSharedAi" />
+      </view>
+
+      <view class="security-row" bindtap="onExportData">
+        <view>
+          <view class="text-sm text-ink">导出我的个人档案备份</view>
+          <view class="text-xs text-muted">打包个人愿望、经历档案、生命模型与兴趣记录</view>
+        </view>
+        <text class="text-xs text-moss">导出 ›</text>
+      </view>
+
+      <view wx:if="{{notifications.length > 0}}" class="hairline-t mt-xs" style="padding-top: 20rpx;">
+        <view class="row-between">
+          <text class="text-xs font-medium text-ink">最近协作动态</text>
+          <text wx:if="{{counts.unreadNotifications > 0}}" class="text-xs text-moss" bindtap="onMarkAllRead">全部已读</text>
+        </view>
+        <view wx:for="{{notifications}}" wx:key="id" class="notif-item">
+          <view class="row-between">
+            <view class="row">
+              <view wx:if="{{item.is_read === 0}}" class="unread-dot"></view>
+              <text class="text-xs font-medium text-ink">{{item.title}}</text>
+            </view>
+            <text class="text-xs text-muted">{{item.shortTime}}</text>
+          </view>
+          <view class="text-xs text-sub mt-xs">{{item.body}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 6. 账号与小程序设置 -->
+    <view class="paper-card paper-pad mt-md">
+      <view class="serif text-base text-ink">账号与设置</view>
+
+      <view class="security-row mt-xs">
+        <view style="flex: 1; padding-right: 16rpx;">
+          <view class="text-sm text-ink">微信快捷登录</view>
+          <view class="text-xs text-muted">
+            {{user.hasWechatBound ? '已绑定当前微信账号' : '绑定后可在小程序内一键登录'}}
+          </view>
+        </view>
+        <view wx:if="{{!user.hasWechatBound}}" class="btn-outline btn-sm" bindtap="onBindWechatOpenId">绑定微信</view>
+        <text wx:else class="badge-moss">已绑定</text>
+      </view>
+
+      <view wx:if="{{!user.username}}" class="security-row" bindtap="openBindCredModal">
+        <view>
+          <view class="text-sm text-ink">绑定手机号与密码</view>
+          <view class="text-xs text-muted">绑定后可在网页版与小程序互通登录</view>
+        </view>
+        <text class="text-xs text-moss">去绑定 ›</text>
+      </view>
+
+      <view class="security-row" bindtap="openPwdModal">
+        <view>
+          <view class="text-sm text-ink">{{user.hasPassword ? '修改登录密码' : '设置登录密码'}}</view>
+          <view class="text-xs text-muted">修改密码后其他已登录设备会自动下线</view>
+        </view>
+        <text class="text-xs text-muted">设置 ›</text>
+      </view>
+
+      <view class="security-row" bindtap="openSecQModal">
+        <view>
+          <view class="text-sm text-ink">密保问题</view>
+          <view class="text-xs text-muted">
+            {{user.hasSecurityQuestion ? user.securityQuestion : '设置后可用于忘记密码时自助找回'}}
+          </view>
+        </view>
+        <text class="text-xs text-muted">{{user.hasSecurityQuestion ? '更新 ›' : '设置 ›'}}</text>
+      </view>
+
+      <view class="security-row" bindtap="openSessionsModal">
+        <view>
+          <view class="text-sm text-ink">已登录设备</view>
+          <view class="text-xs text-muted">管理登录会话并支持一键下线其他设备</view>
+        </view>
+        <text class="text-xs text-muted">查看 ›</text>
+      </view>
+
+      <view class="row gap-md mt-md">
+        <view class="btn-outline" style="flex: 1;" bindtap="onLogout">退出登录</view>
+        <view class="btn-danger" style="flex: 1;" bindtap="openDeleteAccountModal">注销账号</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 抽屉 1：编辑个人资料 -->
+  <view wx:if="{{showProfileModal}}" class="sheet-mask" bindtap="closeModals">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="serif text-lg text-ink">编辑个人资料</view>
+      <view class="mt-md">
+        <text class="field-label">昵称</text>
+        <input class="field-input" type="nickname" value="{{profileForm.nickname}}" data-field="nickname" bindinput="onProfileInput" bindblur="onProfileInput" />
+      </view>
+      <view class="mt-sm">
+        <text class="field-label">当下人生阶段</text>
+        <input class="field-input" placeholder="例如：毕业第三年 · 寻找生活节奏" value="{{profileForm.lifeStage}}" data-field="lifeStage" bindinput="onProfileInput" />
+      </view>
+      <view class="mt-sm">
+        <text class="field-label">座右铭</text>
+        <textarea class="field-textarea" style="min-height: 100rpx;" value="{{profileForm.motto}}" data-field="motto" bindinput="onProfileInput" />
+      </view>
+      <view class="mt-sm">
+        <text class="field-label">自我简介</text>
+        <textarea class="field-textarea" style="min-height: 100rpx;" value="{{profileForm.bio}}" data-field="bio" bindinput="onProfileInput" />
+      </view>
+      <view class="row gap-md mt-lg">
+        <view class="btn-outline" style="flex: 1;" bindtap="closeModals">取消</view>
+        <view class="btn-moss" style="flex: 2;" bindtap="submitProfile">保存</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 抽屉 2：修改 / 设置密码 -->
+  <view wx:if="{{showPwdModal}}" class="sheet-mask" bindtap="closeModals">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="serif text-lg text-ink">{{user.hasPassword ? '修改登录密码' : '设置登录密码'}}</view>
+      <view wx:if="{{user.hasPassword}}" class="mt-md">
+        <text class="field-label">当前原密码 *</text>
+        <input class="field-input" password placeholder="请输入原密码" value="{{pwdForm.currentPassword}}" data-field="currentPassword" bindinput="onPwdInput" />
+      </view>
+      <view class="mt-sm">
+        <text class="field-label">新密码（至少 8 位，含字母与数字）*</text>
+        <input class="field-input" password placeholder="请输入新密码" value="{{pwdForm.newPassword}}" data-field="newPassword" bindinput="onPwdInput" />
+      </view>
+      <view class="mt-sm">
+        <text class="field-label">确认新密码 *</text>
+        <input class="field-input" password placeholder="再次输入新密码" value="{{pwdForm.confirmPassword}}" data-field="confirmPassword" bindinput="onPwdInput" />
+      </view>
+      <view class="row gap-md mt-lg">
+        <view class="btn-outline" style="flex: 1;" bindtap="closeModals">取消</view>
+        <view class="btn-moss" style="flex: 2;" bindtap="submitChangePassword">保存新密码</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 抽屉 3：绑定手机号与密码 -->
+  <view wx:if="{{showBindCredModal}}" class="sheet-mask" bindtap="closeModals">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="serif text-lg text-ink">绑定手机号与密码</view>
+      <view class="mt-md">
+        <text class="field-label">手机号或账号 *</text>
+        <input class="field-input" placeholder="请输入 11 位手机号" value="{{bindCredForm.username}}" data-field="username" bindinput="onBindCredInput" />
+      </view>
+      <view class="mt-sm">
+        <text class="field-label">设置密码（至少 8 位，含字母与数字）*</text>
+        <input class="field-input" password placeholder="请输入密码" value="{{bindCredForm.password}}" data-field="password" bindinput="onBindCredInput" />
+      </view>
+      <view class="row gap-md mt-lg">
+        <view class="btn-outline" style="flex: 1;" bindtap="closeModals">取消</view>
+        <view class="btn-moss" style="flex: 2;" bindtap="submitBindCred">确认绑定</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 抽屉 4：密保问题 -->
+  <view wx:if="{{showSecQModal}}" class="sheet-mask" bindtap="closeModals">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="serif text-lg text-ink">设置密保问题</view>
+      <view wx:if="{{user.hasPassword}}" class="mt-md">
+        <text class="field-label">当前登录密码 *</text>
+        <input class="field-input" password placeholder="验证本人操作" value="{{secQForm.currentPassword}}" data-field="currentPassword" bindinput="onSecQInput" />
+      </view>
+      <view class="mt-sm">
+        <text class="field-label">密保问题 *</text>
+        <input class="field-input" placeholder="例如：我最难忘的一座城市？" value="{{secQForm.securityQuestion}}" data-field="securityQuestion" bindinput="onSecQInput" />
+      </view>
+      <view class="mt-sm">
+        <text class="field-label">密保答案 *</text>
+        <input class="field-input" placeholder="至少 2 个字" value="{{secQForm.securityAnswer}}" data-field="securityAnswer" bindinput="onSecQInput" />
+      </view>
+      <view class="row gap-md mt-lg">
+        <view class="btn-outline" style="flex: 1;" bindtap="closeModals">取消</view>
+        <view class="btn-moss" style="flex: 2;" bindtap="submitSecQ">保存设置</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 抽屉 5：已登录设备 -->
+  <view wx:if="{{showSessionsModal}}" class="sheet-mask" bindtap="closeModals">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="serif text-lg text-ink">已登录设备 ({{sessions.length}})</view>
+      <view wx:for="{{sessions}}" wx:key="id" class="session-item">
+        <view class="row-between">
+          <text class="text-sm font-medium text-ink">{{item.deviceLabel}}</text>
+          <text wx:if="{{item.isCurrent}}" class="badge-moss">当前设备</text>
+          <text wx:else class="badge-muted">其他设备</text>
+        </view>
+        <view class="text-xs text-muted mt-xs">最近活跃：{{item.shortLastUsed}}</view>
+      </view>
+      <view class="row gap-md mt-lg">
+        <view class="btn-outline" style="flex: 1;" bindtap="closeModals">关闭</view>
+        <view class="btn-danger" style="flex: 2;" bindtap="onLogoutOthers">下线其他全部设备</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 抽屉 6：注销账号 -->
+  <view wx:if="{{showDeleteAccountModal}}" class="sheet-mask" bindtap="closeModals">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="serif text-lg" style="color: #9E3B33;">永久注销账号</view>
+      <view class="text-xs text-sub mt-xs">
+        注销后你的账号与名下所有个人愿望、经历档案及生命模型将被永久清除且不可恢复。
+      </view>
+      <view wx:if="{{user.hasPassword}}" class="mt-md">
+        <text class="field-label">当前登录密码 *</text>
+        <input class="field-input" password placeholder="输入登录密码确认" value="{{deleteForm.currentPassword}}" data-field="currentPassword" bindinput="onDeleteAccInput" />
+      </view>
+      <view wx:else class="mt-md">
+        <text class="field-label">请输入「确认注销」*</text>
+        <input class="field-input" placeholder="确认注销" value="{{deleteForm.confirmText}}" data-field="confirmText" bindinput="onDeleteAccInput" />
+      </view>
+      <view class="row gap-md mt-lg">
+        <view class="btn-outline" style="flex: 1;" bindtap="closeModals">取消</view>
+        <view class="btn-danger" style="flex: 2;" bindtap="submitDeleteAccount">确认永久注销</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 抽屉 7：生命模型自述 -->
+  <view wx:if="{{showModelModal}}" class="sheet-mask" bindtap="closeModals">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="serif text-lg text-ink">{{editingModelId ? '编辑记录' : '新增个人自述'}}</view>
+      <view wx:if="{{!editingModelId}}" class="mt-md">
+        <text class="field-label">所属维度</text>
+        <scroll-view scroll-x class="chip-scroll" show-scrollbar="{{false}}">
+          <view wx:for="{{dimensions}}" wx:key="key" class="chip {{modelForm.dimension === item.key ? 'chip-active' : ''}}" data-key="{{item.key}}" bindtap="onSelectDimension">{{item.label}}</view>
+        </scroll-view>
+      </view>
+      <view class="mt-sm">
+        <text class="field-label">内容 *</text>
+        <textarea class="field-textarea" placeholder="写下你对当下自己的了解..." value="{{modelForm.content}}" bindinput="onModelContentInput" />
+      </view>
+      <view class="row gap-md mt-lg">
+        <view class="btn-outline" style="flex: 1;" bindtap="closeModals">取消</view>
+        <view class="btn-moss" style="flex: 2;" bindtap="submitModel">保存</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 抽屉 8：兴趣标签 -->
+  <view wx:if="{{showInterestModal}}" class="sheet-mask" bindtap="closeModals">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="serif text-lg text-ink">添加兴趣</view>
+      <view class="mt-md">
+        <text class="field-label">所属领域</text>
+        <scroll-view scroll-x class="chip-scroll" show-scrollbar="{{false}}">
+          <view wx:for="{{interestCategories}}" wx:key="key" class="chip {{interestForm.categoryKey === item.key ? 'chip-active' : ''}}" data-key="{{item.key}}" bindtap="onSelectInterestCat">{{item.name}}</view>
+        </scroll-view>
+      </view>
+      <view class="mt-sm">
+        <text class="field-label">关键词 *</text>
+        <input class="field-input" placeholder="如：胶片摄影、徒步、做面包" value="{{interestForm.tag}}" bindinput="onInterestTagInput" />
+      </view>
+      <view class="setting-row mt-sm">
+        <view style="flex: 1; padding-right: 16rpx;">
+          <view class="text-sm text-ink">允许用于共同灵感推荐</view>
+          <view class="text-xs text-muted">仅在你授权的共同图鉴中帮助寻找共同体验</view>
+        </view>
+        <switch checked="{{interestForm.sharedForCoAi}}" color="#2B4236" bindchange="onInterestShareChange" />
+      </view>
+      <view class="row gap-md mt-lg">
+        <view class="btn-outline" style="flex: 1;" bindtap="closeModals">取消</view>
+        <view class="btn-moss" style="flex: 2;" bindtap="submitInterest">添加</view>
+      </view>
+    </view>
+  </view>
+</view>

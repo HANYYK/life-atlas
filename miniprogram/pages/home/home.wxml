@@ -1,0 +1,146 @@
+<view class="page-wrap">
+  <!-- 1. 品牌与个人头像 -->
+  <view class="top-bar">
+    <view>
+      <text class="brand-mark">Life Atlas</text>
+      <text class="text-xs text-muted" style="margin-left: 14rpx;">人生图鉴</text>
+    </view>
+    <view
+      wx:if="{{isLoggedIn}}"
+      class="avatar-btn"
+      hover-class="tap-active"
+      bindtap="goMePage"
+    >{{avatarInitial}}</view>
+    <view
+      wx:else
+      class="avatar-guest"
+      hover-class="tap-active"
+      bindtap="goAuthPage"
+    >登录</view>
+  </view>
+
+  <!-- 2. 主标题与核心理念 -->
+  <view class="hero-greeting">
+    <view class="page-title">你想怎样度过今天？</view>
+    <view class="manifesto-line">
+      一个人可以探索世界，两个人可以创造回忆，一家人可以留下属于彼此的共同人生。
+    </view>
+  </view>
+
+  <!-- 3 & 4. 高质量人生体验大图 + 今日灵感推荐（点击大图或标题直达详情） -->
+  <view class="paper-card feature-card" wx:if="{{dailyExperience}}">
+    <view class="feature-photo-box" bindtap="openDailyDetail">
+      <image class="feature-photo" src="{{dailyExperience.coverImage}}" mode="aspectFill" />
+      <view class="feature-refresh" hover-class="tap-active" catchtap="onNextDaily">换一则 ↻</view>
+    </view>
+
+    <view class="paper-pad">
+      <view class="feature-meta">今日灵感 · {{dailyCategoryName}} · {{dailyExperience.timeCommitment}}</view>
+      <view class="feature-title" bindtap="openDailyDetail">{{dailyExperience.title}}</view>
+      <view class="feature-lead" bindtap="openDailyDetail">{{dailyExperience.whyWorthIt}}</view>
+
+      <view class="feature-actions">
+        <view class="row gap-sm">
+          <view
+            class="{{dailyCollected ? 'btn-outline' : 'btn-moss'}} btn-sm"
+            hover-class="tap-active"
+            bindtap="onCollectDailyToPersonal"
+          >{{dailyCollected ? '已在图鉴 ✓' : '收入我的图鉴'}}</view>
+          <view class="btn-outline btn-sm" hover-class="tap-active" bindtap="onAddDailyToSpace">
+            邀 TA 一起
+          </view>
+        </view>
+        <text class="text-xs text-muted" bindtap="openDailyDetail">详情 ›</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 5. 明确的探索入口（+ 轻量上下文灵感顾问入口，不占底栏） -->
+  <view class="explore-entry" hover-class="tap-active" bindtap="goDiscover">
+    <view class="row-between">
+      <view>
+        <view class="serif text-lg" style="color: #FCFBF8;">探索人生体验</view>
+        <view class="explore-sub">按心境漫游，或随机遇见一则灵感</view>
+      </view>
+      <text style="font-size: 36rpx; color: #FCFBF8;">→</text>
+    </view>
+  </view>
+
+  <view class="advisor-link-row" hover-class="tap-active" bindtap="goAiAdvisor">
+    <text class="text-sm text-ink">按当下心境获取个性推荐</text>
+    <text class="text-xs text-moss font-medium">去看看 ›</text>
+  </view>
+
+  <!-- 6 & 7. 我的图鉴概览 & 我们的共同图鉴概览 -->
+  <view class="atlas-overview">
+    <view class="overview-card-my" hover-class="tap-active" bindtap="goMyAtlas">
+      <view class="row-between">
+        <text class="serif text-lg text-ink">我的人生</text>
+        <text class="text-xs text-moss">翻开 →</text>
+      </view>
+      <view class="text-sm text-sub mt-xs">
+        <block wx:if="{{isLoggedIn}}">
+          {{counts.personalWishes}} 项愿望 · {{counts.personalMemories}} 段经历 · 仅自己可见
+        </block>
+        <block wx:else>
+          记录私人愿望、经历与未来，默认私密
+        </block>
+      </view>
+    </view>
+
+    <view class="overview-card-our" hover-class="tap-active" bindtap="goOurAtlas">
+      <view class="row-between">
+        <text class="serif text-lg text-ink">共同人生</text>
+        <text class="text-xs text-slate">进入 →</text>
+      </view>
+      <view class="text-sm text-sub mt-xs">
+        <block wx:if="{{isLoggedIn && primarySpace}}">
+          《{{primarySpace.name}}》· {{primarySpace.wish_count}} 项愿望 · {{primarySpace.experience_count}} 段回忆
+        </block>
+        <block wx:else>
+          与伴侣或家人一起种下愿望、留存共同回忆
+        </block>
+      </view>
+    </view>
+  </view>
+
+  <!-- 8. 最近的人生经历 -->
+  <view class="recent-section">
+    <view class="row-between">
+      <view class="serif text-lg text-ink">最近经历</view>
+      <text class="text-xs text-muted" bindtap="goMyMemories">全部 ›</text>
+    </view>
+
+    <view wx:if="{{recentMemories.length === 0}}" class="empty-box mt-sm">
+      <view class="serif text-base text-ink">还没有记录过经历</view>
+      <view class="text-xs text-muted mt-xs">记下一次旅行、一顿晚餐，或任何值得留存的时刻。</view>
+      <view class="btn-outline btn-sm mt-md" style="display: inline-block;" bindtap="goMyMemories">
+        写下第一段经历
+      </view>
+    </view>
+
+    <view wx:else class="mt-xs">
+      <view
+        wx:for="{{recentMemories}}"
+        wx:key="id"
+        class="memory-row row gap-md"
+        hover-class="tap-active"
+        data-id="{{item.id}}"
+        data-kind="{{item.kind}}"
+        bindtap="goMemoryDetail"
+      >
+        <image wx:if="{{item.coverPhoto}}" class="memory-photo" src="{{item.coverPhoto}}" mode="aspectFill" />
+        <view style="flex: 1; min-width: 0;">
+          <view class="row-between">
+            <text class="text-xs text-muted">{{item.occurred_at}}</text>
+            <text class="{{item.kind === 'shared' ? 'badge-slate' : 'badge-moss'}}">
+              {{item.kind === 'shared' ? '共同' : '个人'}}
+            </text>
+          </view>
+          <view class="serif text-base text-ink mt-xs">{{item.title}}</view>
+          <view class="text-xs text-sub mt-xs">{{item.excerpt}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

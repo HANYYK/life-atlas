@@ -1,0 +1,309 @@
+<view class="page-wrap">
+  <!-- 顶部刊头 -->
+  <view class="row-between">
+    <view>
+      <text class="kicker">LIFE ARCHIVES</text>
+      <view class="page-title">人生档案</view>
+    </view>
+    <view class="btn-moss btn-sm" bindtap="openCreateModal">+ 记下经历</view>
+  </view>
+  <view class="page-subtitle">
+    把走过的路、看过的海与家人共度的时光，像博物馆馆藏一样安静留存。
+  </view>
+
+  <!-- 未登录态优雅引导 -->
+  <view wx:if="{{!isLoggedIn}}" class="paper-card paper-pad mt-md">
+    <text class="kicker">PERSONAL & FAMILY ARCHIVES</text>
+    <view class="serif text-lg text-ink mt-xs">登录开启你的人生档案馆</view>
+    <view class="text-xs text-sub mt-xs">
+      记录个人私密经历与家庭共同回忆，支持时间线、照片墙与高清晰度纸本记忆明信片导出。
+    </view>
+    <view class="btn-moss mt-md" hover-class="tap-active" bindtap="goAuthPage">登录 / 注册账号</view>
+  </view>
+
+  <block wx:else>
+  <!-- 视图切换：时间线 / 照片墙 -->
+  <view class="mode-switch mt-md">
+    <view
+      class="mode-btn {{viewMode === 'timeline' ? 'mode-btn-active' : ''}}"
+      data-mode="timeline"
+      bindtap="switchViewMode"
+    >时间线视图</view>
+    <view
+      class="mode-btn {{viewMode === 'photos' ? 'mode-btn-active' : ''}}"
+      data-mode="photos"
+      bindtap="switchViewMode"
+    >照片墙 ({{photoTiles.length}})</view>
+  </view>
+
+  <!-- 搜索框 -->
+  <view class="search-bar mt-sm">
+    <input
+      class="search-input"
+      placeholder="按标题、地点、年份或成员名字搜索档案..."
+      value="{{keyword}}"
+      bindinput="onKeywordInput"
+    />
+    <text wx:if="{{keyword}}" class="text-xs text-muted" bindtap="clearKeyword">清除</text>
+  </view>
+
+  <!-- 来源筛选：全部 / 个人 / 共同与家庭 -->
+  <scroll-view scroll-x class="chip-scroll mt-sm" show-scrollbar="{{false}}">
+    <view
+      class="chip {{sourceFilter === 'all' ? 'chip-active' : ''}}"
+      data-source="all"
+      bindtap="onSelectSource"
+    >全部档案 ({{allCount}})</view>
+    <view
+      class="chip {{sourceFilter === 'personal' ? 'chip-active' : ''}}"
+      data-source="personal"
+      bindtap="onSelectSource"
+    >My Atlas 个人 ({{personalCount}})</view>
+    <view
+      class="chip {{sourceFilter === 'shared' ? 'chip-active' : ''}}"
+      data-source="shared"
+      bindtap="onSelectSource"
+    >Our Atlas 共同与家庭 ({{sharedCount}})</view>
+  </scroll-view>
+
+  <!-- 家庭记忆类型细筛选 -->
+  <scroll-view
+    wx:if="{{sourceFilter !== 'personal'}}"
+    scroll-x
+    class="chip-scroll mt-xs"
+    show-scrollbar="{{false}}"
+  >
+    <view
+      class="chip {{familyTypeFilter === 'all' ? 'chip-active' : ''}}"
+      data-type="all"
+      bindtap="onSelectFamilyType"
+    >全部家庭类型</view>
+    <view
+      wx:for="{{familyTypes}}"
+      wx:key="key"
+      class="chip {{familyTypeFilter === item.key ? 'chip-active' : ''}}"
+      data-type="{{item.key}}"
+      bindtap="onSelectFamilyType"
+    >{{item.label}}</view>
+  </scroll-view>
+
+  <!-- 加载态 -->
+  <view wx:if="{{loading}}" class="empty-box mt-md">
+    <text class="text-sub text-sm">正在翻阅档案册...</text>
+  </view>
+
+  <!-- 空状态 -->
+  <view wx:elif="{{filteredItems.length === 0}}" class="empty-box mt-md">
+    <view class="serif text-lg text-ink">这一页暂时还是留白</view>
+    <view class="text-sub text-sm mt-xs">
+      无论是一次独自看日出，还是一张全家福或长辈口述的老故事，都值得在这里被珍藏。
+    </view>
+    <view class="btn-moss mt-md" bindtap="openCreateModal">记录第一份人生档案</view>
+  </view>
+
+  <!-- 视图 A：时间线 -->
+  <view wx:elif="{{viewMode === 'timeline'}}" class="timeline-list mt-md">
+    <view class="timeline-rail"></view>
+    <view
+      wx:for="{{filteredItems}}"
+      wx:key="uid"
+      class="timeline-item"
+      data-id="{{item.id}}"
+      data-kind="{{item.kind}}"
+      bindtap="goMemoryDetail"
+    >
+      <view class="timeline-dot {{item.kind === 'shared' ? 'timeline-dot-shared' : ''}}"></view>
+      <view class="paper-card">
+        <image
+          wx:if="{{item.coverPhoto}}"
+          class="archive-cover"
+          src="{{item.coverPhoto}}"
+          mode="aspectFill"
+        />
+        <view class="paper-pad">
+          <view class="row-between">
+            <text class="archive-no">NO. {{item.archiveNo}}</text>
+            <view class="row gap-sm">
+              <text wx:if="{{item.kind === 'personal'}}" class="badge-moss">个人私密</text>
+              <text wx:else class="badge-slate">{{item.spaceName}} · {{item.typeLabel}}</text>
+            </view>
+          </view>
+
+          <view class="serif text-lg text-ink mt-xs">{{item.title}}</view>
+
+          <view class="row gap-md mt-xs text-xs text-muted">
+            <text>{{item.occurredAt}}</text>
+            <text wx:if="{{item.location}}">· {{item.location}}</text>
+            <text wx:if="{{item.photoCount > 0}}">· {{item.photoCount}} 张照片</text>
+          </view>
+
+          <view class="text-sm text-sub mt-sm">{{item.excerpt}}</view>
+
+          <!-- 共同经历展示多成员视角摘要 -->
+          <view wx:if="{{item.kind === 'shared' && item.reflections.length > 0}}" class="reflection-strip">
+            <text class="text-xs text-muted">已收录 {{item.reflections.length}} 位成员的独立回忆：</text>
+            <view
+              wx:for="{{item.reflections}}"
+              wx:for-item="ref"
+              wx:key="id"
+              class="text-xs text-ink mt-xs"
+            >
+              <text class="font-medium">{{ref.nickname || '成员'}}：</text>{{ref.personal_reflection}}
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 视图 B：照片墙 -->
+  <view wx:else class="mt-md">
+    <view wx:if="{{photoTiles.length === 0}}" class="empty-box">
+      <view class="text-sub text-sm">当前筛选下还没有附带照片的经历，点击右上角「+ 记下经历」上传第一张珍贵影像。</view>
+    </view>
+    <view wx:else class="photo-grid">
+      <view
+        wx:for="{{photoTiles}}"
+        wx:key="key"
+        class="paper-card photo-tile"
+        data-id="{{item.memoryId}}"
+        data-kind="{{item.kind}}"
+        bindtap="goMemoryDetail"
+      >
+        <image class="photo-img" src="{{item.url}}" mode="aspectFill" />
+        <view style="padding: 16rpx;">
+          <view class="text-xs text-muted">{{item.occurredAt}}</view>
+          <view class="text-sm text-ink font-medium mt-xs">{{item.title}}</view>
+          <view class="text-xs text-sub mt-xs">{{item.sourceLabel}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部抽屉：记录个人档案 或 共同/家庭档案 -->
+  <view wx:if="{{showCreateModal}}" class="sheet-mask" bindtap="closeCreateModal">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="serif text-lg text-ink">封存一份人生档案</view>
+      <view class="text-xs text-muted mt-xs">可选择私密留存在 My Atlas，或写入共同图鉴与家人/伴侣共同回忆。</view>
+
+      <!-- 归属选择 -->
+      <view class="mode-switch mt-md">
+        <view
+          class="mode-btn {{form.kind === 'personal' ? 'mode-btn-active' : ''}}"
+          data-kind="personal"
+          bindtap="onSelectFormKind"
+        >My Atlas 个人档案</view>
+        <view
+          class="mode-btn {{form.kind === 'shared' ? 'mode-btn-active' : ''}}"
+          data-kind="shared"
+          bindtap="onSelectFormKind"
+        >Our Atlas 共同/家庭</view>
+      </view>
+
+      <!-- 共同图鉴选择 & 家庭档案类型 -->
+      <view wx:if="{{form.kind === 'shared'}}" class="mt-md">
+        <text class="field-label">存入哪座共同图鉴</text>
+        <view wx:if="{{spaces.length === 0}}" class="subtle-box text-xs text-sub">
+          你还没有加入任何共同图鉴，请先在「图鉴 → Our Atlas」创建或加入一座共同图鉴。
+        </view>
+        <scroll-view wx:else scroll-x class="chip-scroll" show-scrollbar="{{false}}">
+          <view
+            wx:for="{{spaces}}"
+            wx:key="id"
+            class="chip {{form.spaceId === item.id ? 'chip-active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onSelectFormSpace"
+          >{{item.name}}</view>
+        </scroll-view>
+
+        <text class="field-label mt-sm">家庭/共同记忆类型</text>
+        <scroll-view scroll-x class="chip-scroll" show-scrollbar="{{false}}">
+          <view
+            wx:for="{{familyTypes}}"
+            wx:key="key"
+            class="chip {{form.experienceType === item.key ? 'chip-active' : ''}}"
+            data-type="{{item.key}}"
+            bindtap="onSelectFormExpType"
+          >{{item.label}}</view>
+        </scroll-view>
+      </view>
+
+      <view class="mt-md">
+        <text class="field-label">经历标题 *</text>
+        <input
+          class="field-input"
+          placeholder="例如：在洱海边和家人一起看完整的日落"
+          value="{{form.title}}"
+          data-field="title"
+          bindinput="onFormInput"
+        />
+      </view>
+
+      <view class="row gap-md mt-sm">
+        <view style="flex: 1;">
+          <text class="field-label">发生日期</text>
+          <picker mode="date" value="{{form.occurredAt}}" bindchange="onDateChange">
+            <view class="field-input">{{form.occurredAt}}</view>
+          </picker>
+        </view>
+        <view style="flex: 1;">
+          <text class="field-label">发生地点</text>
+          <input
+            class="field-input"
+            placeholder="城市或角落"
+            value="{{form.location}}"
+            data-field="location"
+            bindinput="onFormInput"
+          />
+        </view>
+      </view>
+
+      <view class="mt-sm">
+        <text class="field-label">{{form.kind === 'shared' ? '共同事件经过 *' : '故事经过 *'}}</text>
+        <textarea
+          class="field-textarea"
+          placeholder="记下当时发生的事情、细节与画面..."
+          value="{{form.story}}"
+          data-field="story"
+          bindinput="onFormInput"
+        />
+      </view>
+
+      <view class="mt-sm">
+        <text class="field-label">{{form.kind === 'shared' ? '我的独立感受（其他成员稍后也可补写自己的视角）' : '此刻感受与收获'}}</text>
+        <textarea
+          class="field-textarea"
+          style="min-height: 110rpx;"
+          placeholder="同一件事，每个人记住的瞬间都不同..."
+          value="{{form.feelings}}"
+          data-field="feelings"
+          bindinput="onFormInput"
+        />
+      </view>
+
+      <!-- 留存照片 -->
+      <view class="mt-sm">
+        <text class="field-label">留存照片（最多 6 张）</text>
+        <view class="upload-row">
+          <view wx:for="{{form.photos}}" wx:key="*this" class="upload-thumb-wrap">
+            <image class="upload-thumb" src="{{item}}" mode="aspectFill" />
+            <view class="upload-del" data-idx="{{index}}" bindtap="removePhoto">×</view>
+          </view>
+          <view wx:if="{{form.photos.length < 6}}" class="upload-add" bindtap="chooseAndUploadPhoto">
+            <text style="font-size: 36rpx;">+</text>
+            <text>{{uploading ? '上传中' : '添加照片'}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="row gap-md mt-lg">
+        <view class="btn-outline" style="flex: 1;" bindtap="closeCreateModal">取消</view>
+        <view class="btn-moss" style="flex: 2;" bindtap="submitArchive">
+          {{submitting ? '保存中...' : '封存这份经历'}}
+        </view>
+      </view>
+    </view>
+  </view>
+  </block>
+</view>

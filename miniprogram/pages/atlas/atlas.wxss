@@ -1,0 +1,375 @@
+/* 03 我的图鉴 · My Atlas（我的人生）与 Our Atlas（共同人生）极简双世界 */
+
+.dual-switch {
+  display: flex;
+  background-color: #ECE7DC;
+  border-radius: 10rpx;
+  padding: 6rpx;
+}
+
+.dual-item {
+  flex: 1;
+  text-align: center;
+  padding: 18rpx 10rpx;
+  border-radius: 8rpx;
+  font-size: 26rpx;
+  color: #625D54;
+}
+
+.dual-item-my {
+  background-color: #FCFBF8;
+  color: #2B4236;
+  font-weight: 500;
+  box-shadow: 0 2rpx 10rpx rgba(28, 27, 24, 0.05);
+}
+
+.dual-item-our {
+  background-color: #FCFBF8;
+  color: #4B5E6D;
+  font-weight: 500;
+  box-shadow: 0 2rpx 10rpx rgba(28, 27, 24, 0.05);
+}
+
+/* 封面级视觉区分：My Atlas 静谧森林绿 vs Our Atlas 温暖共创摄影封面 */
+.world-cover {
+  position: relative;
+  height: 220rpx;
+  border-radius: 12rpx;
+  overflow: hidden;
+  margin-top: 26rpx;
+  background-color: #2B4236;
+}
+
+.world-cover-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.world-cover-overlay-my {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(28, 43, 35, 0.84) 0%, rgba(43, 66, 54, 0.54) 100%);
+  padding: 28rpx 30rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: #FCFBF8;
+}
+
+.world-cover-overlay-our {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(58, 72, 84, 0.82) 0%, rgba(122, 95, 65, 0.56) 100%);
+  padding: 28rpx 30rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: #FCFBF8;
+}
+
+.world-sub {
+  font-size: 22rpx;
+  color: rgba(252, 251, 248, 0.84);
+  margin-top: 6rpx;
+}
+
+/* 列表卡片（轻盈无嵌套） */
+.item-row {
+  padding: 28rpx 0;
+  border-bottom: 1rpx solid #E6E0D4;
+}
+
+.item-row:last-child {
+  border-bottom: none;
+}
+
+.year-header {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 28rpx;
+  margin-bottom: 4rpx;
+}
+
+.year-title {
+  font-family: Georgia, "Songti SC", "Noto Serif SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 32rpx;
+  color: #2B4236;
+  font-weight: 500;
+}
+
+.year-line {
+  flex: 1;
+  height: 1rpx;
+  background-color: #E6E0D4;
+}
+
+.thumb-sm {
+  width: 152rpx;
+  height: 114rpx;
+  border-radius: 8rpx;
+  background-color: #E8E2D6;
+  flex-shrink: 0;
+}
+
+/* 多共同图鉴切换横条 */
+.space-switcher {
+  white-space: nowrap;
+  margin-top: 26rpx;
+}
+
+.space-pill {
+  display: inline-block;
+  margin-right: 16rpx;
+  padding: 16rpx 24rpx;
+  border-radius: 10rpx;
+  background-color: #FCFBF8;
+  border: 1rpx solid #E5DFD3;
+  color: #5E5950;
+  font-size: 24rpx;
+}
+
+.space-pill-active {
+  background-color: #4B5E6D;
+  border-color: #4B5E6D;
+  color: #FCFBF8;
+  font-weight: 500;
+}
+
+/* 共创灵感横滑条 */
+.spark-strip {
+  white-space: nowrap;
+  margin-top: 16rpx;
+}
+
+.spark-card {
+  display: inline-block;
+  width: 440rpx;
+  white-space: normal;
+  vertical-align: top;
+  margin-right: 18rpx;
+  background-color: #FCFBF8;
+  border: 1rpx solid #E7E1D6;
+  border-radius: 12rpx;
+  overflow: hidden;
+}
+
+.spark-img {
+  width: 100%;
+  height: 196rpx;
+  background-color: #E8E2D6;
+  display: block;
+}
+
+/* 轻量搜索条（愿望/经历渐多后快速定位） */
+.atlas-search-bar {
+  display: flex;
+  align-items: center;
+  background-color: #FCFBF8;
+  border: 1rpx solid #E5DFD3;
+  border-radius: 10rpx;
+  padding: 12rpx 20rpx;
+  margin-top: 20rpx;
+}
+
+.atlas-search-input {
+  flex: 1;
+  font-size: 25rpx;
+  color: #1C1B18;
+}
+
+/* 照片上传轻格 */
+.upload-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.upload-thumb-wrap {
+  position: relative;
+}
+
+.upload-thumb {
+  width: 136rpx;
+  height: 136rpx;
+  border-radius: 8rpx;
+  border: 1rpx solid #DDD6C8;
+  display: block;
+}
+
+.upload-del {
+  position: absolute;
+  top: -10rpx;
+  right: -10rpx;
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  background-color: rgba(28, 27, 24, 0.78);
+  color: #FCFBF8;
+  font-size: 22rpx;
+  text-align: center;
+  line-height: 34rpx;
+}
+
+.upload-add {
+  width: 136rpx;
+  height: 136rpx;
+  border: 1rpx dashed #C9C0B1;
+  border-radius: 8rpx;
+  background-color: #F6F3EC;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #625D54;
+  font-size: 22rpx;
+}
+
+.type-grid {
+  display: flex;
+  gap: 14rpx;
+}
+
+.type-pill {
+  flex: 1;
+  text-align: center;
+  padding: 16rpx 10rpx;
+  border-radius: 8rpx;
+  border: 1rpx solid #DED7CA;
+  background-color: #F6F3EC;
+  font-size: 24rpx;
+  color: #5E5950;
+}
+
+.type-pill-active {
+  border-color: #4B5E6D;
+  background-color: rgba(75, 94, 109, 0.1);
+  color: #4B5E6D;
+  font-weight: 500;
+}
+
+
+/* 顶部极简一行速记框（免弹大抽屉） */
+.quick-add-bar {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  background-color: #FCFBF8;
+  border: 1rpx solid #DDD6C8;
+  border-radius: 10rpx;
+  padding: 12rpx 16rpx 12rpx 22rpx;
+  margin-top: 22rpx;
+}
+
+.quick-add-input {
+  flex: 1;
+  font-size: 26rpx;
+  color: #1C1B18;
+}
+
+.quick-add-btn {
+  padding: 10rpx 24rpx;
+  border-radius: 8rpx;
+  background-color: #2B4236;
+  color: #FCFBF8;
+  font-size: 23rpx;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+/* 共同愿望列表一步点亮心动按钮 */
+.heart-pill {
+  padding: 10rpx 22rpx;
+  border-radius: 30rpx;
+  font-size: 23rpx;
+  border: 1rpx solid #DED7CA;
+  background-color: #FCFBF8;
+  color: #5E5950;
+  flex-shrink: 0;
+}
+
+.heart-pill-active {
+  border-color: #B45D47;
+  background-color: rgba(180, 93, 71, 0.1);
+  color: #B45D47;
+  font-weight: 500;
+}
+
+/* 默契盲盒轻入口卡片 */
+.blindbox-banner {
+  margin-top: 20rpx;
+  padding: 24rpx 28rpx;
+  border-radius: 12rpx;
+  background: linear-gradient(135deg, #FCFBF8 0%, #F4EFE4 100%);
+  border: 1rpx solid #DFD5C2;
+}
+
+.blindbox-match-card {
+  background: linear-gradient(135deg, #FCF9F2 0%, #F3E9D6 100%);
+  border: 1rpx solid #D5BC92;
+  border-radius: 12rpx;
+  padding: 22rpx 24rpx;
+  margin-top: 16rpx;
+}
+
+.blindbox-row {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #ECE6DA;
+}
+
+.blindbox-row:last-child {
+  border-bottom: none;
+}
+
+.blindbox-thumb {
+  width: 108rpx;
+  height: 84rpx;
+  border-radius: 8rpx;
+  background-color: #E8E2D6;
+  flex-shrink: 0;
+}
+
+.spark-toggle-btn {
+  padding: 10rpx 20rpx;
+  border-radius: 30rpx;
+  font-size: 22rpx;
+  border: 1rpx solid #DED7CA;
+  color: #5E5950;
+  background-color: #FCFBF8;
+  flex-shrink: 0;
+}
+
+.spark-toggle-on {
+  border-color: #8C6B48;
+  background-color: rgba(140, 107, 72, 0.12);
+  color: #8C6B48;
+  font-weight: 500;
+}
+
+.spark-toggle-matched {
+  border-color: #2B4236;
+  background-color: #2B4236;
+  color: #FCFBF8;
+  font-weight: 500;
+}
+
+/* 新建共同愿望一句灵感芯片 */
+.prompt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 14rpx;
+}
+
+.prompt-chip {
+  padding: 10rpx 20rpx;
+  border-radius: 8rpx;
+  background-color: #F4EFE5;
+  border: 1rpx solid #E5DEC9;
+  font-size: 22rpx;
+  color: #57534C;
+}

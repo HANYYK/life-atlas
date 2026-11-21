@@ -1,0 +1,118 @@
+/* 个人愿望详情页 */
+
+.wish-hero {
+  width: 100%;
+  height: 320rpx;
+  background-color: #E8E2D6;
+  display: block;
+}
+
+.status-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.status-item {
+  padding: 10rpx 22rpx;
+  border-radius: 8rpx;
+  font-size: 23rpx;
+  background-color: #F6F3EC;
+  color: #57534C;
+  border: 1rpx solid #DED7CA;
+}
+
+.status-item-active {
+  background-color: #2B4236;
+  color: #FCFBF8;
+  border-color: #2B4236;
+}
+
+.prep-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #EDE8DF;
+}
+
+.prep-item:last-child {
+  border-bottom: none;
+}
+
+.prep-check {
+  width: 38rpx;
+  height: 38rpx;
+  border-radius: 8rpx;
+  border: 2rpx solid #2B4236;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+.prep-check-done {
+  background-color: #2B4236;
+  color: #FCFBF8;
+}
+
+.prep-text-done {
+  text-decoration: line-through;
+  color: #8A847A;
+}
+
+.upload-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.upload-thumb-wrap {
+  position: relative;
+}
+
+.upload-thumb {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 8rpx;
+  border: 1rpx solid #DDD6C8;
+  display: block;
+}
+
+.upload-del {
+  position: absolute;
+  top: -10rpx;
+  right: -10rpx;
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  background-color: rgba(28, 27, 24, 0.78);
+  color: #FCFBF8;
+  font-size: 22rpx;
+  text-align: center;
+  line-height: 34rpx;
+}
+
+.upload-add {
+  width: 140rpx;
+  height: 140rpx;
+  border: 1rpx dashed #C9C0B1;
+  border-radius: 8rpx;
+  background-color: #F6F3EC;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #57534C;
+  font-size: 22rpx;
+}
+
+.space-option {
+  padding: 22rpx;
+  border: 1rpx solid #E2DCD0;
+  border-radius: 10rpx;
+  background-color: #F6F3EC;
+  margin-top: 14rpx;
+}

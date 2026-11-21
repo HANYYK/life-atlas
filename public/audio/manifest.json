@@ -1,0 +1,20 @@
+[
+  {
+    "id": "gymnopedie-no-1.mp3",
+    "fileName": "gymnopedie-no-1.mp3",
+    "title": "Gymnopédie No. 1",
+    "subtitle": "纸本钢琴 · 静读与翻页",
+    "artist": "Erik Satie / Kevin MacLeod (CC BY 4.0)",
+    "url": "/audio/gymnopedie-no-1.mp3",
+    "isBuiltin": true
+  },
+  {
+    "id": "windswept.mp3",
+    "fileName": "windswept.mp3",
+    "title": "Windswept",
+    "subtitle": "原声吉他与弦乐 · 山野与远行",
+    "artist": "Kevin MacLeod (CC BY 4.0)",
+    "url": "/audio/windswept.mp3",
+    "isBuiltin": true
+  }
+]

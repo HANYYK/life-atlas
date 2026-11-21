@@ -1,0 +1,144 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   人生图鉴 Life Atlas — 编辑部色彩变量与移动端触控体验系统
+   风格基调：现代编辑设计 × 极简主义 × 私人数字档案馆 × 生活方式杂志
+   ========================================================================== */
+
+:root,
+[data-theme="warm-paper"] {
+  --bg-canvas: #f6f3ec;
+  --bg-surface: #fcfbf8;
+  --bg-subtle: #ede8df;
+  --ink-primary: #1c1b18;
+  --ink-secondary: #57534c;
+  --ink-muted: #8a847a;
+  --accent-moss: #2b4236;
+  --accent-moss-soft: rgba(43, 66, 54, 0.09);
+  --accent-slate: #4b5e6d;
+  --accent-slate-soft: rgba(75, 94, 109, 0.1);
+  --accent-ochre: #8c6b48;
+  --accent-ochre-soft: rgba(140, 107, 72, 0.11);
+  --border-hairline: #e2dcd0;
+}
+
+[data-theme="ivory-archive"] {
+  --bg-canvas: #faf9f6;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1efe9;
+  --ink-primary: #181816;
+  --ink-secondary: #52504a;
+  --ink-muted: #87837b;
+  --accent-moss: #364958;
+  --accent-moss-soft: rgba(54, 73, 88, 0.09);
+  --accent-slate: #3d5263;
+  --accent-slate-soft: rgba(61, 82, 99, 0.1);
+  --accent-ochre: #7d6247;
+  --accent-ochre-soft: rgba(125, 98, 71, 0.1);
+  --border-hairline: #e6e4dd;
+}
+
+[data-theme="night-ink"] {
+  --bg-canvas: #151513;
+  --bg-surface: #1f1e1b;
+  --bg-subtle: #292824;
+  --ink-primary: #ece8df;
+  --ink-secondary: #b5afa3;
+  --ink-muted: #7e796f;
+  --accent-moss: #88ab97;
+  --accent-moss-soft: rgba(136, 171, 151, 0.14);
+  --accent-slate: #8ea5b8;
+  --accent-slate-soft: rgba(142, 165, 184, 0.14);
+  --accent-ochre: #c7a27c;
+  --accent-ochre-soft: rgba(199, 162, 124, 0.14);
+  --border-hairline: #32302b;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-feature-settings: "kern" 1, "liga" 1;
+    line-height: 1.7;
+    transition: background-color 0.25s ease, color 0.25s ease;
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  ::selection {
+    background-color: var(--accent-moss-soft);
+    color: var(--ink-primary);
+  }
+}
+
+/* 移动端横向滑动标签栏隐藏滚动条 */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* iOS 底部安全区适配 */
+.pb-safe {
+  padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* 温和细腻的桌面滚动条样式 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-hairline);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted);
+}
+
+/* 编辑部细微过渡动画 */
+@keyframes atlasFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-atlas-in {
+  animation: atlasFadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

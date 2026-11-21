@@ -1,0 +1,363 @@
+<view class="page-wrap">
+  <view wx:if="{{loading}}" class="skeleton-card">
+    <view class="skeleton-photo"></view>
+    <view class="skeleton-line skeleton-line-lg"></view>
+    <view class="skeleton-line"></view>
+    <view class="skeleton-line skeleton-line-sm"></view>
+  </view>
+
+  <view wx:elif="{{errorMsg}}" class="empty-box">
+    <view class="serif text-lg text-ink">无法打开该愿望</view>
+    <view class="text-sm text-sub mt-xs">{{errorMsg}}</view>
+    <view class="btn-outline mt-md" bindtap="goBack">返回</view>
+  </view>
+
+  <block wx:elif="{{wish}}">
+    <!-- 封面与状态 -->
+    <view class="paper-card fade-in">
+      <image wx:if="{{wish.cover_image}}" class="wish-hero" src="{{wish.cover_image}}" mode="aspectFill" />
+      <view class="paper-pad">
+        <view class="row-between">
+          <text class="badge-moss">{{categoryLabel}} · 仅自己可见</text>
+          <text class="badge-gold">{{statusLabel}}</text>
+        </view>
+        <view class="serif text-lg text-ink mt-sm" style="font-size: 40rpx;">{{wish.title}}</view>
+        <view wx:if="{{wish.description}}" class="text-sm text-sub mt-xs">{{wish.description}}</view>
+
+        <view class="mt-md">
+          <text class="field-label">当前状态（可随时搁置或放下）</text>
+          <view class="status-grid">
+            <view
+              wx:for="{{statuses}}"
+              wx:key="key"
+              class="status-item {{wish.status === item.key ? 'status-item-active' : ''}}"
+              data-status="{{item.key}}"
+              bindtap="onChangeStatus"
+            >{{item.label}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 方案 C：长按 0.8 秒蓄力盖章台（压印转入经历） -->
+    <view
+      class="seal-ritual-card mt-md {{sealPressing ? 'seal-ritual-card-pressing' : ''}}"
+    >
+      <view wx:if="{{sealStamped}}" class="seal-gold-sheen"></view>
+      <view style="flex: 1; min-width: 0;">
+        <text class="text-xs text-moss font-medium">压印归档 · 转入经历</text>
+        <view class="serif text-base text-ink mt-xs">
+          {{sealStamped || wish.status === 'experienced' ? '这份愿望已盖章成为经历' : '亲手完成了这件事？'}}
+        </view>
+        <view class="text-xs text-sub mt-xs" style="line-height: 1.65;">
+          <block wx:if="{{sealPressing}}">正在蓄力落墨，请按住不放 · {{sealPercent}}%</block>
+          <block wx:elif="{{sealStamped}}">已落墨封存 {{sealedArchiveNo}}，正在打开记忆卡…</block>
+          <block wx:elif="{{wish.status === 'experienced'}}">已记录在你的经历档案中，也可随时再写一份新回忆。</block>
+          <block wx:else>按住右侧印章 0.8 秒，盖上邮戳直接转入经历档案。</block>
+        </view>
+        <view class="row gap-md mt-sm">
+          <text class="text-xs text-moss font-medium" bindtap="openCompleteModal">
+            {{wish.status === 'experienced' ? '再补写一份经历 ›' : '先写完整故事再封存 ›'}}
+          </text>
+          <text class="text-xs text-slate font-medium" bindtap="openShareToSpaceModal">
+            提议到共同图鉴 ›
+          </text>
+        </view>
+      </view>
+
+      <!-- 圆形蓄力盖章盘 -->
+      <view
+        class="seal-ring"
+        style="background: conic-gradient(#2B4236 {{sealStamped || wish.status === 'experienced' ? 360 : sealDeg}}deg, #E5DFD3 0deg);"
+        catchtouchstart="onSealTouchStart"
+        catchtouchmove="onSealTouchMove"
+        catchtouchend="onSealTouchEnd"
+        catchtouchcancel="onSealTouchCancel"
+      >
+        <view
+          class="seal-disc {{sealPressing ? 'seal-disc-pressing' : ''}} {{sealStamped || wish.status === 'experienced' ? 'seal-disc-stamped' : ''}}"
+        >
+          <block wx:if="{{sealStamped || wish.status === 'experienced'}}">
+            <text class="seal-disc-title">已亲历</text>
+            <text class="seal-disc-sub">{{sealStampDate || '已归档'}}</text>
+          </block>
+          <block wx:elif="{{sealPressing}}">
+            <text class="seal-disc-title">蓄力中</text>
+            <text class="seal-disc-sub">{{sealPercent}}%</text>
+          </block>
+          <block wx:else>
+            <text class="seal-disc-title">长按盖章</text>
+            <text class="seal-disc-sub">0.8 秒入档</text>
+          </block>
+        </view>
+      </view>
+    </view>
+
+    <!-- 愿望详情编辑（支持修改标题、简介与笔记） -->
+    <view class="paper-card paper-pad mt-md">
+      <view class="row-between">
+        <view class="serif text-base text-ink">愿望详情</view>
+        <view class="btn-outline btn-sm" bindtap="saveDetails">
+          {{saving ? '保存中...' : '保存'}}
+        </view>
+      </view>
+
+      <view class="mt-md">
+        <text class="field-label">愿望标题 *</text>
+        <input
+          class="field-input"
+          placeholder="填写愿望标题"
+          value="{{editForm.title}}"
+          data-field="title"
+          bindinput="onEditInput"
+        />
+      </view>
+
+      <view class="mt-sm">
+        <text class="field-label">简介</text>
+        <textarea
+          class="field-textarea"
+          style="min-height: 90rpx;"
+          placeholder="补充这件事的画面或说明"
+          value="{{editForm.description}}"
+          data-field="description"
+          bindinput="onEditInput"
+        />
+      </view>
+
+      <view class="mt-sm">
+        <text class="field-label">心动理由</text>
+        <textarea
+          class="field-textarea"
+          style="min-height: 96rpx;"
+          placeholder="是什么念头或瞬间让你心动？"
+          value="{{editForm.whyWantToDo}}"
+          data-field="whyWantToDo"
+          bindinput="onEditInput"
+        />
+      </view>
+
+      <view class="mt-sm">
+        <text class="field-label">期待的体验</text>
+        <textarea
+          class="field-textarea"
+          style="min-height: 90rpx;"
+          placeholder="写下你向往的感受..."
+          value="{{editForm.expectedExperience}}"
+          data-field="expectedExperience"
+          bindinput="onEditInput"
+        />
+      </view>
+
+      <view class="row gap-md mt-sm">
+        <view style="flex: 1;">
+          <text class="field-label">预计时间</text>
+          <input
+            class="field-input"
+            placeholder="如：今年秋天"
+            value="{{editForm.targetTime}}"
+            data-field="targetTime"
+            bindinput="onEditInput"
+          />
+        </view>
+        <view style="flex: 1;">
+          <text class="field-label">预算参考</text>
+          <input
+            class="field-input"
+            placeholder="如：500 元内"
+            value="{{editForm.budget}}"
+            data-field="budget"
+            bindinput="onEditInput"
+          />
+        </view>
+      </view>
+
+      <view class="mt-sm">
+        <text class="field-label">下一步小行动</text>
+        <input
+          class="field-input"
+          placeholder="如：周末查一下路线或体验课"
+          value="{{editForm.nextAction}}"
+          data-field="nextAction"
+          bindinput="onEditInput"
+        />
+      </view>
+
+      <view class="mt-sm">
+        <text class="field-label">私人备注（仅自己可见，不会随分享暴露）</text>
+        <textarea
+          class="field-textarea"
+          style="min-height: 96rpx;"
+          placeholder="留给自己的备忘或心情..."
+          value="{{editForm.personalNotes}}"
+          data-field="personalNotes"
+          bindinput="onEditInput"
+        />
+      </view>
+    </view>
+
+    <!-- 准备事项 -->
+    <view class="paper-card paper-pad mt-md">
+      <view class="serif text-base text-ink">准备事项</view>
+
+      <view wx:if="{{preparations.length === 0}}" class="text-xs text-muted mt-sm">
+        暂无准备事项，需要时随时添加。
+      </view>
+
+      <view wx:for="{{preparations}}" wx:key="id" class="prep-item">
+        <view class="row" style="flex: 1;" data-id="{{item.id}}" bindtap="togglePrep">
+          <view class="prep-check {{item.done ? 'prep-check-done' : ''}}">
+            {{item.done ? '✓' : ''}}
+          </view>
+          <text class="text-sm {{item.done ? 'prep-text-done' : 'text-ink'}}">{{item.text}}</text>
+        </view>
+        <text class="text-xs" style="color: #9E3B33;" data-id="{{item.id}}" bindtap="removePrep">移除</text>
+      </view>
+
+      <view class="row gap-sm mt-md">
+        <input
+          class="field-input"
+          style="flex: 1;"
+          placeholder="添加一条准备事项..."
+          value="{{newPrepText}}"
+          bindinput="onNewPrepInput"
+        />
+        <view class="btn-outline btn-sm" bindtap="addPrep">添加</view>
+      </view>
+    </view>
+
+    <!-- 删除 -->
+    <view class="mt-lg" style="text-align: center;">
+      <view class="btn-danger" bindtap="onDeleteWish">删除此愿望</view>
+    </view>
+  </block>
+
+  <!-- 抽屉 A：封存为个人经历档案（自动关联愿望标题与分类） -->
+  <view wx:if="{{showCompleteModal}}" class="sheet-mask" bindtap="closeModals">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="serif text-lg text-ink">封存为人生档案</view>
+      <view class="text-xs text-muted mt-xs">自动沿用愿望标题「{{wish.title}}」，并将状态更新为「已经历」。</view>
+
+      <view class="row gap-md mt-md">
+        <view style="flex: 1;">
+          <text class="field-label">日期</text>
+          <picker mode="date" value="{{memForm.occurredAt}}" bindchange="onMemDateChange">
+            <view class="field-input">{{memForm.occurredAt}}</view>
+          </picker>
+        </view>
+        <view style="flex: 1;">
+          <text class="field-label">地点</text>
+          <input class="field-input" placeholder="城市或场所" value="{{memForm.location}}" data-field="location" bindinput="onMemInput" />
+        </view>
+      </view>
+
+      <view class="mt-sm">
+        <text class="field-label">发生了什么 *</text>
+        <textarea class="field-textarea" placeholder="写下真实发生的画面和细节..." value="{{memForm.story}}" data-field="story" bindinput="onMemInput" />
+      </view>
+
+      <view class="mt-sm">
+        <text class="field-label">此刻感受（选填）</text>
+        <textarea class="field-textarea" style="min-height: 96rpx;" placeholder="这段经历让你感受到了什么？" value="{{memForm.feelings}}" data-field="feelings" bindinput="onMemInput" />
+      </view>
+
+      <view class="mt-sm">
+        <text class="field-label">照片（选填）</text>
+        <view class="upload-row">
+          <view wx:for="{{memForm.photos}}" wx:key="*this" class="upload-thumb-wrap">
+            <image class="upload-thumb" src="{{item}}" mode="aspectFill" />
+            <view class="upload-del" data-idx="{{index}}" bindtap="removeMemPhoto">×</view>
+          </view>
+          <view wx:if="{{memForm.photos.length < 4}}" class="upload-add" bindtap="chooseMemPhoto">
+            <text>+</text>
+            <text>{{uploading ? '上传中' : '加照片'}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="row gap-md mt-lg">
+        <view class="btn-outline" style="flex: 1;" bindtap="closeModals">取消</view>
+        <view class="btn-moss" style="flex: 2;" bindtap="submitCompleteMemory">封存</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 抽屉 B：提议到共同图鉴 -->
+  <view wx:if="{{showShareModal}}" class="sheet-mask" bindtap="closeModals">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="serif text-lg text-ink">提议到共同图鉴</view>
+      <view class="text-xs text-sub mt-xs">
+        仅复制标题、简介、时间与预算；你的私人备注始终仅自己可见。
+      </view>
+
+      <view wx:if="{{spaces.length === 0}}" class="empty-box mt-md">
+        <view class="text-sm text-sub">还没有加入共同图鉴</view>
+        <view class="btn-moss mt-sm" bindtap="goCreateSpace">前往开启共同图鉴</view>
+      </view>
+
+      <view wx:else class="mt-sm">
+        <view
+          wx:for="{{spaces}}"
+          wx:key="id"
+          class="space-option row-between"
+          data-id="{{item.id}}"
+          data-name="{{item.name}}"
+          bindtap="confirmShareToSpace"
+        >
+          <view>
+            <view class="text-sm font-medium text-ink">{{item.name}}</view>
+            <view class="text-xs text-muted mt-xs">{{item.member_count}} 位成员 · {{item.wish_count}} 个愿望</view>
+          </view>
+          <text class="badge-slate">提议 ›</text>
+        </view>
+      </view>
+
+      <view class="btn-outline mt-md" bindtap="closeModals">关闭</view>
+    </view>
+  </view>
+
+  <!-- 抽屉 C：0.8 秒盖章完成后的轻补录卡（已自动安全入档，写不写都行） -->
+  <view wx:if="{{showPostSealSheet}}" class="sheet-mask" bindtap="closePostSealSheet">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <text class="badge-moss">✓ 已盖章转入经历 · {{sealedArchiveNo}}</text>
+      <view class="serif text-lg text-ink mt-xs">顺手记一句此刻的感受？</view>
+      <view class="text-xs text-sub mt-xs">
+        《{{wish.title}}》已自动归档并标注今天日期。现在想写就留一句，想留白也可以直接去看档案。
+      </view>
+
+      <view class="mt-md">
+        <textarea
+          class="field-textarea"
+          style="min-height: 110rpx;"
+          placeholder="此刻脑海里闪过的画面、声音或一句话（选填）..."
+          value="{{postSealFeelings}}"
+          bindinput="onPostSealFeelingsInput"
+        />
+      </view>
+
+      <view class="mt-sm">
+        <view class="row-between">
+          <text class="field-label" style="margin-bottom: 0;">顺手贴张现场照片（选填）</text>
+          <text class="text-xs text-moss font-medium" bindtap="choosePostSealPhoto">
+            {{uploading ? '上传中...' : '+ 选照片'}}
+          </text>
+        </view>
+        <view wx:if="{{postSealPhotos.length > 0}}" class="photo-grid mt-xs">
+          <view wx:for="{{postSealPhotos}}" wx:key="*this" class="photo-item">
+            <image class="photo-img" src="{{item}}" mode="aspectFill" />
+          </view>
+        </view>
+      </view>
+
+      <view class="row gap-md mt-lg">
+        <view class="btn-outline" style="flex: 1;" bindtap="closePostSealSheet">先收好</view>
+        <view class="btn-moss" style="flex: 2;" bindtap="savePostSealAndView">
+          {{savingPostSeal ? '保存中...' : (postSealFeelings || postSealPhotos.length > 0 ? '保存并查看档案 ›' : '直接查看经历档案 ›')}}
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

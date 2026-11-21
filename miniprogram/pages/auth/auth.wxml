@@ -1,0 +1,246 @@
+<view class="page-wrap">
+  <!-- 品牌扉页 -->
+  <view class="auth-hero">
+    <view class="page-title">Life Atlas</view>
+    <view class="page-subtitle">
+      一个人可以探索世界，两个人可以创造回忆，一家人可以留下属于彼此的共同人生。
+    </view>
+  </view>
+
+  <!-- 微信一键登录 -->
+  <view class="paper-card paper-pad">
+    <view
+      class="btn-wechat-phone"
+      hover-class="tap-active"
+      bindtap="onWechatOneTapLogin"
+    >{{submitting ? '正在微信授权...' : '微信一键登录'}}</view>
+
+    <view class="text-xs text-muted mt-xs">
+      登录后可在「我的」绑定手机号与密码，实现小程序与网页版同步。
+    </view>
+  </view>
+
+  <view class="divider-line">
+    <view class="divider-bar"></view>
+    <text>或使用手机号 / 账号密码登录（双端通用）</text>
+    <view class="divider-bar"></view>
+  </view>
+
+  <!-- 账号密码主卡片 -->
+  <view class="paper-card paper-pad">
+    <view class="mode-tabs">
+      <view
+        class="mode-tab {{mode === 'login' ? 'mode-tab-active' : ''}}"
+        data-mode="login"
+        bindtap="switchMode"
+      >密码登录</view>
+      <view
+        class="mode-tab {{mode === 'register' ? 'mode-tab-active' : ''}}"
+        data-mode="register"
+        bindtap="switchMode"
+      >注册新账号</view>
+      <view
+        class="mode-tab {{mode === 'reset' ? 'mode-tab-active' : ''}}"
+        data-mode="reset"
+        bindtap="switchMode"
+      >找回密码</view>
+    </view>
+
+    <!-- 模式 1：账号密码登录 -->
+    <block wx:if="{{mode === 'login'}}">
+      <view class="mt-md">
+        <text class="field-label">账号（手机号 / 邮箱 / 用户名）</text>
+        <input
+          class="field-input"
+          placeholder="请输入 11 位手机号、邮箱或用户名"
+          value="{{loginForm.username}}"
+          data-field="username"
+          bindinput="onLoginInput"
+        />
+      </view>
+
+      <view class="mt-sm">
+        <text class="field-label">登录密码</text>
+        <view class="pwd-wrap">
+          <input
+            class="pwd-input"
+            password="{{!showPwd}}"
+            placeholder="请输入密码（连续错 5 次自动保护锁定）"
+            value="{{loginForm.password}}"
+            data-field="password"
+            bindinput="onLoginInput"
+          />
+          <text class="pwd-toggle" bindtap="toggleShowPwd">{{showPwd ? '隐藏' : '显示'}}</text>
+        </view>
+      </view>
+
+      <view class="btn-moss mt-md" bindtap="submitLogin">
+        {{submitting ? '正在验证身份...' : '登录我的人生图鉴'}}
+      </view>
+    </block>
+
+    <!-- 模式 2：注册新账号 -->
+    <block wx:elif="{{mode === 'register'}}">
+      <view class="mt-md">
+        <text class="field-label">注册账号（建议填 11 位手机号，也支持邮箱/用户名）*</text>
+        <input
+          class="field-input"
+          placeholder="如：13800138000 或 linxia_2026"
+          value="{{regForm.username}}"
+          data-field="username"
+          bindinput="onRegInput"
+        />
+      </view>
+
+      <view class="mt-sm">
+        <text class="field-label">展示昵称（可选）</text>
+        <input
+          class="field-input"
+          placeholder="在共同图鉴中展示给家人或伴侣的称呼"
+          value="{{regForm.nickname}}"
+          data-field="nickname"
+          bindinput="onRegInput"
+        />
+      </view>
+
+      <view class="mt-sm">
+        <text class="field-label">设置登录密码（≥8 位，须同时含字母和数字）*</text>
+        <view class="pwd-wrap">
+          <input
+            class="pwd-input"
+            password="{{!showPwd}}"
+            placeholder="例如：Atlas2026"
+            value="{{regForm.password}}"
+            data-field="password"
+            bindinput="onRegInput"
+          />
+          <text class="pwd-toggle" bindtap="toggleShowPwd">{{showPwd ? '隐藏' : '显示'}}</text>
+        </view>
+      </view>
+
+      <view class="mt-sm">
+        <text class="field-label">确认密码 *</text>
+        <input
+          class="field-input"
+          password="{{!showPwd}}"
+          placeholder="请再次输入密码"
+          value="{{regForm.confirmPassword}}"
+          data-field="confirmPassword"
+          bindinput="onRegInput"
+        />
+      </view>
+
+      <view class="subtle-box mt-md">
+        <view class="text-xs font-medium text-ink">可选：设置密保问题（忘记密码时用于自助找回）</view>
+        <view class="mt-xs">
+          <input
+            class="field-input"
+            style="background-color: #FCFBF8;"
+            placeholder="密保问题，如：我最难忘的一座城市？"
+            value="{{regForm.securityQuestion}}"
+            data-field="securityQuestion"
+            bindinput="onRegInput"
+          />
+        </view>
+        <view class="mt-xs">
+          <input
+            class="field-input"
+            style="background-color: #FCFBF8;"
+            placeholder="密保答案（仅用于找回密码验证）"
+            value="{{regForm.securityAnswer}}"
+            data-field="securityAnswer"
+            bindinput="onRegInput"
+          />
+        </view>
+      </view>
+
+      <view class="btn-moss mt-md" bindtap="submitRegister">
+        {{submitting ? '正在创建加密档案...' : '完成注册并开启图鉴'}}
+      </view>
+    </block>
+
+    <!-- 模式 3：密保自助找回密码 -->
+    <block wx:else>
+      <view class="mt-md">
+        <text class="field-label">需要找回密码的账号 / 手机号 *</text>
+        <view class="row gap-sm">
+          <input
+            class="field-input"
+            style="flex: 1;"
+            placeholder="输入注册账号或手机号"
+            value="{{resetForm.username}}"
+            data-field="username"
+            bindinput="onResetInput"
+          />
+          <view class="btn-outline btn-sm" bindtap="loadRecoveryQuestion">查密保</view>
+        </view>
+      </view>
+
+      <view wx:if="{{resetForm.loadedQuestion}}" class="mt-md">
+        <view class="subtle-box">
+          <text class="text-xs text-muted">你的密保问题</text>
+          <view class="text-sm font-medium text-ink mt-xs">{{resetForm.loadedQuestion}}</view>
+        </view>
+
+        <view class="mt-sm">
+          <text class="field-label">输入密保答案 *</text>
+          <input
+            class="field-input"
+            placeholder="请输入当时填写的答案"
+            value="{{resetForm.securityAnswer}}"
+            data-field="securityAnswer"
+            bindinput="onResetInput"
+          />
+        </view>
+
+        <view class="mt-sm">
+          <text class="field-label">设置新密码（≥8 位，含字母与数字）*</text>
+          <input
+            class="field-input"
+            password="{{!showPwd}}"
+            placeholder="重置后旧设备将自动下线"
+            value="{{resetForm.newPassword}}"
+            data-field="newPassword"
+            bindinput="onResetInput"
+          />
+        </view>
+
+        <view class="btn-moss mt-md" bindtap="submitResetPassword">
+          {{submitting ? '正在安全重置...' : '验证并重置密码'}}
+        </view>
+      </view>
+    </block>
+
+    <!-- 用户协议与隐私条款同意栏 -->
+    <view class="agree-row">
+      <view class="agree-box {{agreed ? 'agree-box-checked' : ''}}" bindtap="toggleAgreed">
+        {{agreed ? '✓' : ''}}
+      </view>
+      <view class="text-xs text-sub" style="flex: 1;">
+        <text bindtap="toggleAgreed">我已阅读并同意</text>
+        <text class="text-moss font-medium" bindtap="openTermsModal">《用户服务协议与隐私保护指引》</text>
+        <text bindtap="toggleAgreed">（个人图鉴默认私密，支持随时导出与注销）。</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 先去逛逛 -->
+  <view class="mt-md" style="text-align: center;">
+    <text class="text-xs text-sub" bindtap="browseFirst">暂不登录，先去逛逛人生体验库 ›</text>
+  </view>
+
+  <!-- 协议摘要弹窗 -->
+  <view wx:if="{{showTermsModal}}" class="sheet-mask" bindtap="closeTermsModal">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="serif text-lg text-ink">用户服务协议与隐私保护指引</view>
+      <view class="text-xs text-sub mt-md" style="line-height: 1.85;">
+        <view>1. 默认私密保护：你在「我的人生」中记录的个人愿望、私人备注、人生档案与个人生命模型，仅归属于你本人，不会因加入共同图鉴而暴露给其他成员。</view>
+        <view class="mt-xs">2. 账号与密码安全：你的密码经过严格加密保存，系统不会保留明文密码；你随时可在「我的」查看已登录设备、退出当前设备或下线其他设备。</view>
+        <view class="mt-xs">3. 微信快捷登录说明：仅在你主动点击「微信一键登录 / 绑定」时用于识别你的微信账号身份，不强制收集手机号，支持与手机号账号自由同步。</view>
+        <view class="mt-xs">4. 数据自主掌控：你可在「我的」页面随时导出本人的个人数据备份，或永久注销账号并清除名下全部私密记录。</view>
+      </view>
+      <view class="btn-moss mt-lg" bindtap="acceptTermsFromModal">我已了解并同意</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,19 @@
+{
+  "name": "人生图鉴 Life Atlas",
+  "short_name": "人生图鉴",
+  "description": "一张不断生长的人生地图。发现值得体验的生活，建立个人愿望清单，留存真实的人生档案。",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F3EC",
+  "theme_color": "#F6F3EC",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

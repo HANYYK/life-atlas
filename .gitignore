@@ -1,0 +1,31 @@
+# 依赖与构建产物
+/node_modules
+/.next/
+/out/
+/.cf-stage/
+/dist-cf/
+
+# 本地用户私人数据库与上传媒体（默认本地私密，不随代码库公开提交）
+/data/user-atlas.json
+/data/spaces/
+/data/life-atlas-mp.sqlite*
+/data/*.db*
+/deploy/aliyun/data/
+/public/uploads/*
+!/public/uploads/.gitkeep
+
+# 环境变量密钥（严禁提交真实密钥）
+.env
+.env*.local
+deploy/aliyun/.env
+
+# 微信开发者工具本地私有配置
+project.private.config.json
+miniprogram/project.private.config.json
+
+# 系统与编辑器文件
+.DS_Store
+*.pem
+npm-debug.log*
+tsconfig.tsbuildinfo
+next-env.d.ts

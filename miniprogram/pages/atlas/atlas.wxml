@@ -1,0 +1,910 @@
+<view class="page-wrap">
+  <!-- 初始加载骨架屏（温暖纸感，不闪白屏） -->
+  <view wx:if="{{initialLoading}}" class="skeleton-card">
+    <view class="skeleton-photo"></view>
+    <view class="skeleton-line skeleton-line-lg"></view>
+    <view class="skeleton-line"></view>
+    <view class="skeleton-line skeleton-line-sm"></view>
+  </view>
+
+  <!-- 未登录态 -->
+  <view wx:elif="{{!isLoggedIn}}" class="paper-card paper-pad fade-in">
+    <view class="page-title">打开你的人生图鉴</view>
+    <view class="page-subtitle">
+      登录后保存你的私人愿望、人生经历，并与重要的人开启共同图鉴。
+    </view>
+    <view class="btn-moss mt-lg" hover-class="tap-active" bindtap="goAuthPage">登录 / 注册</view>
+  </view>
+
+  <block wx:else>
+    <!-- 顶部切换：我的人生 / 共同人生 -->
+    <view class="dual-switch">
+      <view
+        class="dual-item {{activeTab === 'my' ? 'dual-item-my' : ''}}"
+        data-tab="my"
+        bindtap="switchMainTab"
+      >我的人生</view>
+      <view
+        class="dual-item {{activeTab === 'our' ? 'dual-item-our' : ''}}"
+        data-tab="our"
+        bindtap="switchMainTab"
+      >共同人生</view>
+    </view>
+
+    <!-- ==================== A. MY ATLAS：我的人生（愿望 / 经历 / 未来） ==================== -->
+    <view wx:if="{{activeTab === 'my'}}" class="fade-in">
+      <view class="world-cover">
+        <image
+          class="world-cover-img"
+          src="https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=1000&q=80"
+          mode="aspectFill"
+        />
+        <view class="world-cover-overlay-my">
+          <view class="serif" style="font-size: 36rpx;">我的私人图鉴</view>
+          <view class="world-sub">默认仅自己可见 · 按自己的节奏收藏与记录</view>
+        </view>
+      </view>
+
+      <!-- 二级标签：愿望 / 经历 / 未来 -->
+      <view class="row-between mt-md" style="border-bottom: 1rpx solid #E6E0D4;">
+        <view class="line-tabs" style="border-bottom: none;">
+          <view
+            class="line-tab {{mySubTab === 'wishes' ? 'line-tab-active' : ''}}"
+            data-sub="wishes"
+            bindtap="switchMySubTab"
+          >愿望</view>
+          <view
+            class="line-tab {{mySubTab === 'memories' ? 'line-tab-active' : ''}}"
+            data-sub="memories"
+            bindtap="switchMySubTab"
+          >经历<text wx:if="{{myMemPlusOne > 0}}" class="tab-plus-one">+{{myMemPlusOne}}</text></view>
+          <view
+            class="line-tab {{mySubTab === 'future' ? 'line-tab-active' : ''}}"
+            data-sub="future"
+            bindtap="switchMySubTab"
+          >未来</view>
+        </view>
+
+        <view
+          wx:if="{{mySubTab === 'wishes'}}"
+          class="text-xs text-moss font-medium"
+          bindtap="openCreateWish"
+        >+ 记愿望</view>
+        <view
+          wx:elif="{{mySubTab === 'memories'}}"
+          class="text-xs text-moss font-medium"
+          bindtap="openCreateMemory"
+        >+ 记经历</view>
+        <view
+          wx:else
+          class="text-xs text-moss font-medium"
+          bindtap="openFutureModal"
+        >+ 写未来</view>
+      </view>
+
+      <!-- My Atlas · 1. 愿望（顶部一行极简速记框 + 筛选与搜索） -->
+      <block wx:if="{{mySubTab === 'wishes'}}">
+        <view class="quick-add-bar">
+          <input
+            class="quick-add-input"
+            placeholder="突然想到一件想做的事？输入直接记下…"
+            confirm-type="done"
+            value="{{quickWishTitle}}"
+            bindinput="onQuickWishInput"
+            bindconfirm="onQuickAddWish"
+          />
+          <view
+            wx:if="{{quickWishTitle}}"
+            class="quick-add-btn"
+            hover-class="tap-active"
+            bindtap="onQuickAddWish"
+          >{{quickAdding ? '记入中' : '记下'}}</view>
+        </view>
+
+        <view wx:if="{{wishes.length > 0}}" class="atlas-search-bar">
+          <input
+            class="atlas-search-input"
+            placeholder="搜索愿望"
+            value="{{wishKeyword}}"
+            bindinput="onWishSearchInput"
+          />
+          <text wx:if="{{wishKeyword}}" class="text-xs text-muted" bindtap="clearWishSearch">清除</text>
+        </view>
+
+        <scroll-view class="chip-scroll mt-sm" scroll-x="true" show-scrollbar="{{false}}">
+          <view
+            class="chip {{wishStatusFilter === 'all' ? 'chip-active' : ''}}"
+            data-status="all"
+            bindtap="onFilterWishStatus"
+          >全部</view>
+          <view
+            wx:for="{{personalStatuses}}"
+            wx:key="key"
+            class="chip {{wishStatusFilter === item.key ? 'chip-active' : ''}}"
+            data-status="{{item.key}}"
+            bindtap="onFilterWishStatus"
+          >{{item.label}}</view>
+        </scroll-view>
+
+        <view wx:if="{{filteredWishes.length === 0}}" class="empty-box mt-md">
+          <view class="serif text-base text-ink">{{wishes.length === 0 ? '还没有记下愿望' : '没有匹配的愿望'}}</view>
+          <view class="text-xs text-muted mt-xs">
+            {{wishes.length === 0 ? '遇到让你心动的小事或远方，随时记在这里。' : '试试切换状态或清空搜索关键词。'}}
+          </view>
+          <view wx:if="{{wishes.length === 0}}" class="btn-moss btn-sm mt-md" style="display:inline-block;" bindtap="openCreateWish">记下第一件愿望</view>
+        </view>
+
+        <view wx:else class="mt-xs">
+          <view
+            wx:for="{{filteredWishes}}"
+            wx:key="id"
+            class="item-row row gap-md wish-seal-wrap {{sealingWishId === item.id ? 'wish-seal-pressing' : ''}} {{collapsingWishId === item.id ? 'wish-seal-collapsing' : ''}}"
+            hover-class="tap-active"
+            data-id="{{item.id}}"
+            bindtap="goWishDetail"
+          >
+            <image wx:if="{{item.cover_image}}" class="thumb-sm" src="{{item.cover_image}}" mode="aspectFill" />
+            <view style="flex:1;min-width:0;">
+              <view class="row gap-sm">
+                <text class="text-xs text-muted">{{item.categoryLabel}}</text>
+                <text class="badge-moss">{{item.statusLabel}}</text>
+              </view>
+              <view class="serif text-base text-ink mt-xs" style="line-height: 1.45;">{{item.title}}</view>
+              <view wx:if="{{sealingWishId === item.id}}" class="text-xs text-moss mt-xs">按住不放，蓄力落墨盖章…</view>
+              <view wx:elif="{{item.target_time}}" class="text-xs text-muted mt-xs">{{item.target_time}}</view>
+            </view>
+
+            <!-- 方案 C：单手长按 0.8 秒蓄力盖章，直接转入经历 -->
+            <view
+              wx:if="{{item.canSeal && stampedWishId !== item.id}}"
+              class="mini-seal-ring"
+              style="background: conic-gradient(#2B4236 {{sealingWishId === item.id ? sealDeg : 0}}deg, #E5DFD3 0deg);"
+              data-id="{{item.id}}"
+              data-kind="personal"
+              catchtouchstart="onSealTouchStart"
+              catchtouchmove="onSealTouchMove"
+              catchtouchend="onSealTouchEnd"
+              catchtouchcancel="onSealTouchCancel"
+              catchtap="noop"
+            >
+              <view class="mini-seal-disc {{sealingWishId === item.id ? 'mini-seal-disc-pressing' : ''}}">
+                <text class="mini-seal-text">{{sealingWishId === item.id ? '落墨' : '盖章'}}</text>
+                <text class="mini-seal-hint">{{sealingWishId === item.id ? '按住' : '长按'}}</text>
+              </view>
+            </view>
+
+            <!-- 0.8s 蓄力满瞬间：暖金微光扫过 + 复古圆形墨印落下 -->
+            <view wx:if="{{stampedWishId === item.id}}" class="seal-gold-sheen"></view>
+            <view wx:if="{{stampedWishId === item.id}}" class="card-stamp-overlay">
+              <text class="card-stamp-title">已亲历</text>
+              <text class="card-stamp-date">{{stampedDate}}</text>
+            </view>
+          </view>
+        </view>
+      </block>
+
+      <!-- My Atlas · 2. 经历 -->
+      <block wx:elif="{{mySubTab === 'memories'}}">
+        <view wx:if="{{personalMemories.length > 0}}" class="atlas-search-bar">
+          <input
+            class="atlas-search-input"
+            placeholder="搜索经历、地点或年份"
+            value="{{memoryKeyword}}"
+            bindinput="onMemorySearchInput"
+          />
+          <text wx:if="{{memoryKeyword}}" class="text-xs text-muted" style="margin-right: 16rpx;" bindtap="clearMemorySearch">清除</text>
+          <text class="text-xs text-moss font-medium" bindtap="goArchiveWall">照片墙 ›</text>
+        </view>
+
+        <view wx:if="{{filteredMemories.length === 0}}" class="empty-box mt-md">
+          <view class="serif text-base text-ink">{{personalMemories.length === 0 ? '还没有记录经历' : '没有匹配的经历'}}</view>
+          <view class="text-xs text-muted mt-xs">
+            {{personalMemories.length === 0 ? '写下真实走过的路、看过的风景和此刻感受。' : '换个关键词试试看。'}}
+          </view>
+          <view wx:if="{{personalMemories.length === 0}}" class="btn-moss btn-sm mt-md" style="display:inline-block;" bindtap="openCreateMemory">记录第一段经历</view>
+        </view>
+
+        <view wx:else class="mt-xs">
+          <view wx:for="{{memoryYearGroups}}" wx:key="year">
+            <view class="year-header">
+              <text class="year-title">{{item.year}} 年</text>
+              <text class="text-xs text-muted">{{item.items.length}} 段</text>
+              <view class="year-line"></view>
+            </view>
+            <view
+              wx:for="{{item.items}}"
+              wx:for-item="mem"
+              wx:key="id"
+              class="item-row row gap-md"
+              hover-class="tap-active"
+              data-id="{{mem.id}}"
+              data-kind="personal"
+              bindtap="goMemoryDetail"
+            >
+              <image wx:if="{{mem.coverPhoto}}" class="thumb-sm" src="{{mem.coverPhoto}}" mode="aspectFill" />
+              <view style="flex:1;min-width:0;">
+                <view class="row-between">
+                  <text class="text-xs text-muted">{{mem.occurred_at}}</text>
+                  <text wx:if="{{mem.location}}" class="text-xs text-muted">{{mem.location}}</text>
+                </view>
+                <view class="serif text-base text-ink mt-xs">{{mem.title}}</view>
+                <view class="text-xs text-sub mt-xs">{{mem.excerpt}}</view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </block>
+
+      <!-- My Atlas · 3. 未来（支持创建、编辑与删除） -->
+      <block wx:else>
+        <view class="paper-card paper-pad mt-md">
+          <view class="serif text-base text-ink">写给未来的自己</view>
+
+          <view wx:if="{{futureNotes.length === 0}}" class="subtle-box mt-sm text-xs text-sub">
+            记下你当下的阶段感受，或对未来一两年的轻柔期许。
+          </view>
+
+          <view wx:for="{{futureNotes}}" wx:key="id" class="item-row">
+            <view class="row-between">
+              <view class="row gap-sm">
+                <text class="badge-muted">{{item.dimensionLabel}}</text>
+                <text class="text-xs text-muted">{{item.shortDate}}</text>
+              </view>
+              <view class="row gap-sm">
+                <text class="text-xs text-moss" data-id="{{item.id}}" bindtap="openEditFuture">编辑</text>
+                <text class="text-xs" style="color: #9E3B33;" data-id="{{item.id}}" bindtap="onDeleteFuture">删除</text>
+              </view>
+            </view>
+            <view class="text-sm text-ink mt-xs">{{item.content}}</view>
+          </view>
+
+          <view class="row gap-sm mt-md">
+            <view class="btn-moss btn-sm" style="flex: 1;" bindtap="openFutureModal">写一句给未来</view>
+            <view class="btn-outline btn-sm" style="flex: 1;" bindtap="goAiAdvisor">阶段回顾</view>
+          </view>
+        </view>
+      </block>
+    </view>
+
+    <!-- ==================== B. OUR ATLAS：我们的共同人生 ==================== -->
+    <view wx:else class="fade-in">
+      <view class="world-cover">
+        <image
+          class="world-cover-img"
+          src="https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1000&q=80"
+          mode="aspectFill"
+        />
+        <view class="world-cover-overlay-our">
+          <view class="serif" style="font-size: 36rpx;">我们还有这么多事可以一起经历</view>
+          <view class="world-sub">与重要的人共创回忆 · 各自私人图鉴仍保持私密</view>
+        </view>
+      </view>
+
+      <!-- 创建与加入共同图鉴 -->
+      <view class="row gap-sm mt-md">
+        <view class="btn-slate btn-sm" style="flex: 1;" hover-class="tap-active" bindtap="openCreateSpace">+ 开启共同图鉴</view>
+        <view class="btn-outline btn-sm" style="flex: 1;" hover-class="tap-active" bindtap="openJoinSpace">邀请码加入</view>
+      </view>
+
+      <!-- 尚无共同图鉴 -->
+      <block wx:if="{{spaces.length === 0}}">
+        <view class="empty-box mt-md">
+          <view class="serif text-base text-ink">开启第一本共同图鉴</view>
+          <view class="text-xs text-sub mt-xs">
+            和伴侣、家人或挚友一起种下共同愿望，各自记下同一段时光的感受。
+          </view>
+        </view>
+
+        <view class="mt-lg">
+          <view class="serif text-base text-ink">可以一起做什么？</view>
+          <scroll-view class="spark-strip" scroll-x="true" show-scrollbar="{{false}}">
+            <view wx:for="{{coSparks}}" wx:key="id" class="spark-card">
+              <image class="spark-img" src="{{item.coverImage}}" mode="aspectFill" />
+              <view style="padding: 20rpx;">
+                <text class="text-xs text-gold">{{item.spaceBadge}} · {{item.tag}}</text>
+                <view class="serif text-sm text-ink mt-xs" style="line-height: 1.45;">{{item.title}}</view>
+                <view class="mt-sm">
+                  <view class="btn-outline btn-sm" data-id="{{item.id}}" bindtap="onAdoptSpark">以此开启图鉴</view>
+                </view>
+              </view>
+            </view>
+          </scroll-view>
+        </view>
+      </block>
+
+      <!-- 已有共同图鉴 -->
+      <block wx:else>
+        <scroll-view class="space-switcher" scroll-x="true" show-scrollbar="{{false}}">
+          <view
+            wx:for="{{spaces}}"
+            wx:key="id"
+            class="space-pill {{selectedSpaceId === item.id ? 'space-pill-active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onSelectSpace"
+          >{{item.name}}</view>
+        </scroll-view>
+
+        <!-- 当前选中共同图鉴概览（情侣 2 人 / 家人 6 人容量展示 + 一键微信邀请） -->
+        <view wx:if="{{currentSpace}}" class="paper-card paper-pad mt-sm">
+          <view class="row-between">
+            <view>
+              <text class="{{currentSpace.space_type === 'family' ? 'badge-gold' : 'badge-slate'}}">{{currentSpaceTypeLabel}}</text>
+              <text class="text-xs text-muted" style="margin-left: 12rpx;">成员 {{spaceMembers.length}}/{{currentSpaceMaxMembers}} 人</text>
+            </view>
+            <text class="text-xs text-slate font-medium" data-id="{{currentSpace.id}}" bindtap="goSpaceDetail">
+              成员与设置 ›
+            </text>
+          </view>
+          <view class="serif text-lg text-ink mt-xs">{{currentSpace.name}}</view>
+          <view wx:if="{{currentSpace.description}}" class="text-xs text-sub mt-xs">{{currentSpace.description}}</view>
+
+          <view wx:if="{{!isSpaceFull}}" class="row gap-sm mt-sm">
+            <button open-type="share" class="btn-slate btn-sm" style="margin: 0; flex: 1;">发给 TA 共同编辑</button>
+            <view class="btn-outline btn-sm" style="flex: 1;" hover-class="tap-active" bindtap="copyCurrentInviteCode">
+              邀请码 {{currentSpace.invite_code}}
+            </view>
+          </view>
+          <view wx:else class="text-xs text-muted mt-sm">
+            成员已满（{{spaceMembers.length}}/{{currentSpaceMaxMembers}} 人），可一起共同编辑这份清单。
+          </view>
+        </view>
+
+        <!-- 默契盲盒轻入口（各自悄悄点亮，撞上才揭晓） -->
+        <view wx:if="{{currentSpace}}" class="blindbox-banner" hover-class="tap-active" bindtap="openBlindBox">
+          <view class="row-between">
+            <view>
+              <view class="serif text-base text-ink">✦ 默契盲盒</view>
+              <view class="text-xs text-sub mt-xs">
+                <block wx:if="{{sparkMatches.length > 0}}">
+                  已达成 {{sparkMatches.length}} 个默契 · 你已悄悄点亮 {{mySparkCount}} 件
+                </block>
+                <block wx:elif="{{partnerSecretCount > 0}}">
+                  TA 已悄悄点亮 {{partnerSecretCount}} 件，去看看你们会撞上哪一件
+                </block>
+                <block wx:else>
+                  各自悄悄点亮想做的事，双方撞上才翻面揭晓
+                </block>
+              </view>
+            </view>
+            <text class="badge-gold">{{sparkMatches.length > 0 ? sparkMatches.length + ' 默契 ›' : '去点亮 ›'}}</text>
+          </view>
+        </view>
+
+        <!-- 四大核心轻标签：共同愿望 / 共同计划 / 共同经历 / 家庭记忆 -->
+        <view class="line-tabs mt-md">
+          <view
+            class="line-tab {{ourSubTab === 'wishes' ? 'line-tab-our-active' : ''}}"
+            data-sub="wishes"
+            bindtap="switchOurSubTab"
+          >共同愿望</view>
+          <view
+            class="line-tab {{ourSubTab === 'plans' ? 'line-tab-our-active' : ''}}"
+            data-sub="plans"
+            bindtap="switchOurSubTab"
+          >共同计划</view>
+          <view
+            class="line-tab {{ourSubTab === 'experiences' ? 'line-tab-our-active' : ''}}"
+            data-sub="experiences"
+            bindtap="switchOurSubTab"
+          >共同经历<text wx:if="{{ourExpPlusOne > 0}}" class="tab-plus-one tab-plus-one-our">+{{ourExpPlusOne}}</text></view>
+          <view
+            class="line-tab {{ourSubTab === 'family' ? 'line-tab-our-active' : ''}}"
+            data-sub="family"
+            bindtap="switchOurSubTab"
+          >家庭记忆</view>
+        </view>
+
+        <!-- Our Atlas · 1. 共同愿望 -->
+        <block wx:if="{{ourSubTab === 'wishes'}}">
+          <view class="row-between mt-sm">
+            <text class="text-xs text-muted">共同想做的事</text>
+            <text class="text-xs text-slate font-medium" bindtap="openCreateSharedWish">+ 提议</text>
+          </view>
+
+          <view wx:if="{{ourWishesList.length === 0}}" class="empty-box mt-sm">
+            <view class="serif text-base text-ink">还没有共同愿望</view>
+            <view class="text-xs text-muted mt-xs">提议一件想一起做的事，让对方表态或留言。</view>
+            <view class="btn-slate btn-sm mt-md" style="display:inline-block;" bindtap="openCreateSharedWish">提出共同愿望</view>
+          </view>
+
+          <view wx:else class="mt-xs">
+            <view
+              wx:for="{{ourWishesList}}"
+              wx:key="id"
+              class="item-row wish-seal-wrap {{sealingWishId === item.id ? 'wish-seal-pressing' : ''}} {{collapsingWishId === item.id ? 'wish-seal-collapsing' : ''}}"
+              hover-class="tap-active"
+              data-id="{{item.id}}"
+              bindtap="goSharedWishDetail"
+            >
+              <view class="row-between">
+                <view class="row gap-sm">
+                  <text class="badge-gold">{{item.status}}</text>
+                  <text class="text-xs text-muted">{{item.proposer_name || '成员'}} 提议</text>
+                </view>
+                <!-- 一步点亮心动，免进二级页 -->
+                <view
+                  class="heart-pill {{item.isHeartedByMe ? 'heart-pill-active' : ''}}"
+                  hover-class="tap-active"
+                  data-id="{{item.id}}"
+                  catchtap="onQuickHeartSharedWish"
+                >{{item.isHeartedByMe ? '♥ 已心动' : '♡ 心动'}}</view>
+              </view>
+              <view class="row gap-md mt-xs" style="align-items: center;">
+                <view style="flex: 1; min-width: 0;">
+                  <view class="serif text-base text-ink">{{item.title}}</view>
+                  <view wx:if="{{sealingWishId === item.id}}" class="text-xs text-slate mt-xs">按住不放，蓄力盖章转入共同经历…</view>
+                  <view wx:else class="text-xs text-muted mt-xs">
+                    <block wx:if="{{item.heartedNames}}">♥ {{item.heartedNames}}{{item.heartedTotal >= 2 ? ' 都心动了' : ' 心动'}} · </block>
+                    ✦ {{item.approveCount}} 约定 · {{item.comments.length}} 条备注 ›
+                  </view>
+                </view>
+
+                <!-- 共同愿望长按 0.8 秒盖章转入共同经历 -->
+                <view
+                  wx:if="{{item.canSeal && stampedWishId !== item.id}}"
+                  class="mini-seal-ring"
+                  style="background: conic-gradient(#4B5E6D {{sealingWishId === item.id ? sealDeg : 0}}deg, #E5DFD3 0deg);"
+                  data-id="{{item.id}}"
+                  data-kind="shared"
+                  catchtouchstart="onSealTouchStart"
+                  catchtouchmove="onSealTouchMove"
+                  catchtouchend="onSealTouchEnd"
+                  catchtouchcancel="onSealTouchCancel"
+                  catchtap="noop"
+                >
+                  <view class="mini-seal-disc mini-seal-disc-our {{sealingWishId === item.id ? 'mini-seal-disc-pressing' : ''}}">
+                    <text class="mini-seal-text">{{sealingWishId === item.id ? '落墨' : '盖章'}}</text>
+                    <text class="mini-seal-hint">{{sealingWishId === item.id ? '按住' : '长按'}}</text>
+                  </view>
+                </view>
+              </view>
+
+              <view wx:if="{{stampedWishId === item.id}}" class="seal-gold-sheen"></view>
+              <view wx:if="{{stampedWishId === item.id}}" class="card-stamp-overlay card-stamp-overlay-our">
+                <text class="card-stamp-title">共同珍藏</text>
+                <text class="card-stamp-date">{{stampedDate}}</text>
+              </view>
+            </view>
+          </view>
+        </block>
+
+        <!-- Our Atlas · 2. 共同计划 -->
+        <block wx:elif="{{ourSubTab === 'plans'}}">
+          <view class="row-between mt-sm">
+            <text class="text-xs text-muted">筹备或进行中的计划</text>
+            <text class="text-xs text-slate font-medium" bindtap="openCreateSharedWish">+ 新建</text>
+          </view>
+
+          <view wx:if="{{ourPlansList.length === 0}}" class="empty-box mt-sm">
+            <view class="serif text-base text-ink">暂无筹备中的计划</view>
+            <view class="text-xs text-muted mt-xs">在共同愿望详情中改为「准备中」或「进行中」后会出现在这里。</view>
+          </view>
+
+          <view wx:else class="mt-xs">
+            <view
+              wx:for="{{ourPlansList}}"
+              wx:key="id"
+              class="item-row wish-seal-wrap {{sealingWishId === item.id ? 'wish-seal-pressing' : ''}} {{collapsingWishId === item.id ? 'wish-seal-collapsing' : ''}}"
+              hover-class="tap-active"
+              data-id="{{item.id}}"
+              bindtap="goSharedWishDetail"
+            >
+              <view class="row gap-md" style="align-items: center;">
+                <view style="flex: 1; min-width: 0;">
+                  <view class="row gap-sm">
+                    <text class="badge-slate">{{item.status}}</text>
+                    <text wx:if="{{item.target_time}}" class="text-xs text-muted">{{item.target_time}}</text>
+                  </view>
+                  <view class="serif text-base text-ink mt-xs">{{item.title}}</view>
+                  <view wx:if="{{sealingWishId === item.id}}" class="text-xs text-slate mt-xs">按住不放，蓄力盖章转入共同经历…</view>
+                  <view wx:elif="{{item.plan_notes || item.budget}}" class="text-xs text-sub mt-xs">
+                    {{item.budget ? '预算 ' + item.budget + ' · ' : ''}}{{item.plan_notes}}
+                  </view>
+                </view>
+
+                <view
+                  wx:if="{{item.canSeal && stampedWishId !== item.id}}"
+                  class="mini-seal-ring"
+                  style="background: conic-gradient(#4B5E6D {{sealingWishId === item.id ? sealDeg : 0}}deg, #E5DFD3 0deg);"
+                  data-id="{{item.id}}"
+                  data-kind="shared"
+                  catchtouchstart="onSealTouchStart"
+                  catchtouchmove="onSealTouchMove"
+                  catchtouchend="onSealTouchEnd"
+                  catchtouchcancel="onSealTouchCancel"
+                  catchtap="noop"
+                >
+                  <view class="mini-seal-disc mini-seal-disc-our {{sealingWishId === item.id ? 'mini-seal-disc-pressing' : ''}}">
+                    <text class="mini-seal-text">{{sealingWishId === item.id ? '落墨' : '盖章'}}</text>
+                    <text class="mini-seal-hint">{{sealingWishId === item.id ? '按住' : '长按'}}</text>
+                  </view>
+                </view>
+              </view>
+
+              <view wx:if="{{stampedWishId === item.id}}" class="seal-gold-sheen"></view>
+              <view wx:if="{{stampedWishId === item.id}}" class="card-stamp-overlay card-stamp-overlay-our">
+                <text class="card-stamp-title">共同珍藏</text>
+                <text class="card-stamp-date">{{stampedDate}}</text>
+              </view>
+            </view>
+          </view>
+        </block>
+
+        <!-- Our Atlas · 3. 共同经历 -->
+        <block wx:elif="{{ourSubTab === 'experiences'}}">
+          <view class="row-between mt-sm">
+            <text class="text-xs text-muted">一起走过的事，每人可写下独立感受</text>
+            <text class="text-xs text-slate font-medium" bindtap="openCreateSharedExp">+ 记录</text>
+          </view>
+
+          <view wx:if="{{ourExpsList.length === 0}}" class="empty-box mt-sm">
+            <view class="serif text-base text-ink">还没有共同经历</view>
+            <view class="btn-slate btn-sm mt-md" style="display:inline-block;" bindtap="openCreateSharedExp">记录共同经历</view>
+          </view>
+
+          <view wx:else class="mt-xs">
+            <view
+              wx:for="{{ourExpsList}}"
+              wx:key="id"
+              class="item-row row gap-md"
+              hover-class="tap-active"
+              data-id="{{item.id}}"
+              data-kind="shared"
+              bindtap="goMemoryDetail"
+            >
+              <image wx:if="{{item.coverPhoto}}" class="thumb-sm" src="{{item.coverPhoto}}" mode="aspectFill" />
+              <view style="flex:1;min-width:0;">
+                <view class="row-between">
+                  <text class="text-xs text-muted">{{item.occurred_at}}</text>
+                  <text class="badge-slate">{{item.reflections.length}} 份感受</text>
+                </view>
+                <view class="serif text-base text-ink mt-xs">{{item.title}}</view>
+                <view class="text-xs text-sub mt-xs">{{item.summary}}</view>
+              </view>
+            </view>
+          </view>
+        </block>
+
+        <!-- Our Atlas · 4. 家庭记忆 -->
+        <block wx:else>
+          <view class="row-between mt-sm">
+            <text class="text-xs text-muted">家庭旅行、长辈故事与纪念日</text>
+            <text class="text-xs text-gold font-medium" bindtap="openCreateFamilyExp">+ 留存</text>
+          </view>
+
+          <view wx:if="{{ourFamilyList.length === 0}}" class="empty-box mt-sm">
+            <view class="serif text-base text-ink">还没有家庭记忆</view>
+            <view class="btn-moss btn-sm mt-md" style="display:inline-block;" bindtap="openCreateFamilyExp">留存第一份家庭记忆</view>
+          </view>
+
+          <view wx:else class="mt-xs">
+            <view
+              wx:for="{{ourFamilyList}}"
+              wx:key="id"
+              class="item-row row gap-md"
+              hover-class="tap-active"
+              data-id="{{item.id}}"
+              data-kind="shared"
+              bindtap="goMemoryDetail"
+            >
+              <image wx:if="{{item.coverPhoto}}" class="thumb-sm" src="{{item.coverPhoto}}" mode="aspectFill" />
+              <view style="flex:1;min-width:0;">
+                <view class="row-between">
+                  <text class="badge-gold">{{item.typeLabel}}</text>
+                  <text class="text-xs text-muted">{{item.occurred_at}}</text>
+                </view>
+                <view class="serif text-base text-ink mt-xs">{{item.title}}</view>
+                <view class="text-xs text-sub mt-xs">{{item.summary}}</view>
+              </view>
+            </view>
+          </view>
+        </block>
+
+        <!-- 底部共创灵感 -->
+        <view class="mt-lg">
+          <view class="serif text-base text-ink">还可以一起做什么？</view>
+          <scroll-view class="spark-strip" scroll-x="true" show-scrollbar="{{false}}">
+            <view wx:for="{{tailoredSparks}}" wx:key="id" class="spark-card">
+              <image class="spark-img" src="{{item.coverImage}}" mode="aspectFill" />
+              <view style="padding: 20rpx;">
+                <text class="text-xs text-gold">{{item.tag}} · {{item.targetTime}}</text>
+                <view class="serif text-sm text-ink mt-xs" style="line-height: 1.45;">{{item.title}}</view>
+                <view class="mt-sm">
+                  <view class="btn-outline btn-sm" data-id="{{item.id}}" bindtap="onAdoptSpark">+ 提议</view>
+                </view>
+              </view>
+            </view>
+          </scroll-view>
+        </view>
+      </block>
+    </view>
+  </block>
+
+  <!-- 抽屉 1：新建个人愿望 -->
+  <view class="sheet-mask" wx:if="{{showWishModal}}" bindtap="closeModals">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="serif text-lg text-ink">记下愿望</view>
+      <view class="mt-md">
+        <text class="field-label">想做什么 *</text>
+        <input class="field-input" placeholder="如：坐一趟慢火车读完一本书" value="{{wishForm.title}}" data-field="title" bindinput="onWishFormInput" />
+      </view>
+      <view class="mt-sm">
+        <text class="field-label">心动理由（选填）</text>
+        <textarea class="field-textarea" style="min-height: 100rpx;" placeholder="是什么触动了你？" value="{{wishForm.whyWantToDo}}" data-field="whyWantToDo" bindinput="onWishFormInput" />
+      </view>
+      <view class="row gap-sm mt-sm">
+        <view style="flex:1;">
+          <text class="field-label">预计时间</text>
+          <input class="field-input" placeholder="如：今年秋天" value="{{wishForm.targetTime}}" data-field="targetTime" bindinput="onWishFormInput" />
+        </view>
+        <view style="flex:1;">
+          <text class="field-label">预算参考</text>
+          <input class="field-input" placeholder="如：300 元内" value="{{wishForm.budget}}" data-field="budget" bindinput="onWishFormInput" />
+        </view>
+      </view>
+      <view class="row gap-sm mt-lg">
+        <view class="btn-outline" style="flex:1;" bindtap="closeModals">取消</view>
+        <view class="btn-moss" style="flex:2;" bindtap="submitCreateWish">{{submitting ? '保存中...' : '保存'}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 抽屉 2：记录个人经历 / 共同经历 / 家庭记忆 -->
+  <view class="sheet-mask" wx:if="{{showMemoryModal}}" bindtap="closeModals">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="serif text-lg text-ink">
+        {{memoryForm.kind === 'personal' ? '记录个人经历' : '记录共同 / 家庭记忆'}}
+      </view>
+
+      <view wx:if="{{memoryForm.kind === 'shared'}}" class="mt-md">
+        <text class="field-label">记忆分类</text>
+        <scroll-view scroll-x class="chip-scroll" show-scrollbar="{{false}}">
+          <view
+            wx:for="{{familyTypes}}"
+            wx:key="key"
+            class="chip {{memoryForm.experienceType === item.key ? 'chip-active' : ''}}"
+            data-type="{{item.key}}"
+            bindtap="onSelectMemExpType"
+          >{{item.label}}</view>
+        </scroll-view>
+      </view>
+
+      <view class="mt-sm">
+        <text class="field-label">标题 *</text>
+        <input class="field-input" placeholder="给这段时光起个名字" value="{{memoryForm.title}}" data-field="title" bindinput="onMemoryInput" />
+      </view>
+      <view class="row gap-sm mt-sm">
+        <view style="flex:1;">
+          <text class="field-label">日期</text>
+          <picker mode="date" value="{{memoryForm.occurredAt}}" bindchange="onMemoryDateChange">
+            <view class="field-input">{{memoryForm.occurredAt}}</view>
+          </picker>
+        </view>
+        <view style="flex:1;">
+          <text class="field-label">地点</text>
+          <input class="field-input" placeholder="城市或场所" value="{{memoryForm.location}}" data-field="location" bindinput="onMemoryInput" />
+        </view>
+      </view>
+      <view class="mt-sm">
+        <text class="field-label">发生了什么 *</text>
+        <textarea class="field-textarea" style="min-height: 110rpx;" placeholder="记下最值得留存的画面..." value="{{memoryForm.story}}" data-field="story" bindinput="onMemoryInput" />
+      </view>
+      <view class="mt-sm">
+        <text class="field-label">{{memoryForm.kind === 'shared' ? '我的感受（成员可各自补充）' : '此刻感受（选填）'}}</text>
+        <textarea class="field-textarea" style="min-height: 90rpx;" placeholder="写下你的心境..." value="{{memoryForm.feelings}}" data-field="feelings" bindinput="onMemoryInput" />
+      </view>
+      <view class="mt-sm">
+        <text class="field-label">照片（选填）</text>
+        <view class="upload-row">
+          <view wx:for="{{memoryForm.photos}}" wx:key="*this" class="upload-thumb-wrap">
+            <image class="upload-thumb" src="{{item}}" mode="aspectFill" />
+            <view class="upload-del" data-idx="{{index}}" bindtap="removeMemoryPhoto">×</view>
+          </view>
+          <view wx:if="{{memoryForm.photos.length < 4}}" class="upload-add" bindtap="chooseMemoryPhoto">
+            <text>+</text>
+            <text>{{uploading ? '上传中' : '加照片'}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="row gap-sm mt-lg">
+        <view class="btn-outline" style="flex:1;" bindtap="closeModals">取消</view>
+        <view class="btn-moss" style="flex:2;" bindtap="submitMemory">{{submitting ? '保存中...' : '保存'}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 抽屉 3：写给未来 / 编辑未来期许 -->
+  <view class="sheet-mask" wx:if="{{showFutureModal}}" bindtap="closeModals">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="serif text-lg text-ink">{{editingFutureId ? '编辑未来期许' : '写给未来的自己'}}</view>
+      <view wx:if="{{!editingFutureId}}" class="mt-md">
+        <text class="field-label">时间维度</text>
+        <view class="type-grid">
+          <view class="type-pill {{futureForm.dimension === 'life_stage' ? 'type-pill-active' : ''}}" data-dim="life_stage" bindtap="onSelectFutureDim">当下阶段</view>
+          <view class="type-pill {{futureForm.dimension === 'goal_change' ? 'type-pill-active' : ''}}" data-dim="goal_change" bindtap="onSelectFutureDim">未来 1-3 年</view>
+          <view class="type-pill {{futureForm.dimension === 'lifestyle' ? 'type-pill-active' : ''}}" data-dim="lifestyle" bindtap="onSelectFutureDim">理想生活</view>
+        </view>
+      </view>
+      <view class="mt-sm">
+        <text class="field-label">内容 *</text>
+        <textarea class="field-textarea" placeholder="真实记下你此刻向往的画面..." value="{{futureForm.content}}" bindinput="onFutureContentInput" />
+      </view>
+      <view class="row gap-sm mt-lg">
+        <view class="btn-outline" style="flex:1;" bindtap="closeModals">取消</view>
+        <view class="btn-moss" style="flex:2;" bindtap="submitFutureNote">保存</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 抽屉 4：提议共同愿望 -->
+  <view class="sheet-mask" wx:if="{{showSharedWishModal}}" bindtap="closeModals">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="serif text-lg text-ink">提议到《{{currentSpace.name}}》</view>
+      <view class="mt-md">
+        <text class="field-label">想一起做什么 *</text>
+        <input class="field-input" placeholder="如：一起去海边住三天" value="{{sharedWishForm.title}}" data-field="title" bindinput="onSharedWishInput" />
+        <!-- 一句灵感芯片（点一下 3 秒填入） -->
+        <view class="prompt-chips">
+          <view
+            wx:for="{{sharedWishChips}}"
+            wx:key="*this"
+            class="prompt-chip"
+            hover-class="tap-active"
+            data-text="{{item}}"
+            bindtap="onPickSharedWishChip"
+          >+ {{item}}</view>
+        </view>
+      </view>
+      <view class="mt-sm">
+        <text class="field-label">想法说明（选填）</text>
+        <textarea class="field-textarea" style="min-height: 90rpx;" placeholder="说说你的期待..." value="{{sharedWishForm.description}}" data-field="description" bindinput="onSharedWishInput" />
+      </view>
+      <view class="row gap-sm mt-sm">
+        <view style="flex:1;">
+          <text class="field-label">时间</text>
+          <input class="field-input" placeholder="如：今年秋天" value="{{sharedWishForm.targetTime}}" data-field="targetTime" bindinput="onSharedWishInput" />
+        </view>
+        <view style="flex:1;">
+          <text class="field-label">预算</text>
+          <input class="field-input" placeholder="如：共同商定" value="{{sharedWishForm.budget}}" data-field="budget" bindinput="onSharedWishInput" />
+        </view>
+      </view>
+      <view class="row gap-sm mt-lg">
+        <view class="btn-outline" style="flex:1;" bindtap="closeModals">取消</view>
+        <view class="btn-slate" style="flex:2;" bindtap="submitSharedWish">发布</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 抽屉 5：开启共同图鉴（仅保留情侣 2 人 / 家人 6 人） -->
+  <view class="sheet-mask" wx:if="{{showCreateSpaceModal}}" bindtap="closeModals">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="serif text-lg text-ink">开启共同清单</view>
+      <view class="mt-md">
+        <text class="field-label">清单类型（熟人共同编辑）</text>
+        <view class="type-grid">
+          <view class="type-pill {{spaceForm.spaceType === 'couple' ? 'type-pill-active' : ''}}" data-type="couple" bindtap="onSelectSpaceType">情侣（最多 2 人）</view>
+          <view class="type-pill {{spaceForm.spaceType === 'family' ? 'type-pill-active' : ''}}" data-type="family" bindtap="onSelectSpaceType">家人（最多 6 人）</view>
+        </view>
+      </view>
+      <view class="mt-sm">
+        <text class="field-label">清单名称 *</text>
+        <input class="field-input" placeholder="如：我们的情侣清单 / 家庭一起做的事" value="{{spaceForm.name}}" data-field="name" bindinput="onSpaceFormInput" />
+      </view>
+      <view class="mt-sm">
+        <text class="field-label">简介（选填）</text>
+        <input class="field-input" placeholder="写一句留给彼此的话" value="{{spaceForm.description}}" data-field="description" bindinput="onSpaceFormInput" />
+      </view>
+      <view class="mt-sm">
+        <text class="field-label">你的称呼</text>
+        <input class="field-input" placeholder="如：伴侣 / 爸爸 / 女儿" value="{{spaceForm.relationLabel}}" data-field="relationLabel" bindinput="onSpaceFormInput" />
+      </view>
+      <view class="row gap-sm mt-lg">
+        <view class="btn-outline" style="flex:1;" bindtap="closeModals">取消</view>
+        <view class="btn-moss" style="flex:2;" bindtap="submitCreateSpace">{{submitting ? '创建中...' : '创建并邀请共同编辑'}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 抽屉 6：输入邀请码加入 -->
+  <view class="sheet-mask" wx:if="{{showJoinModal}}" bindtap="closeModals">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="serif text-lg text-ink">邀请码加入</view>
+      <view class="text-xs text-sub mt-xs">加入后可共同记录；你的个人图鉴依然保持私密。</view>
+      <view class="mt-md">
+        <text class="field-label">8 位邀请码 *</text>
+        <input class="field-input" placeholder="如：LA8K3M2P" value="{{joinCode}}" bindinput="onJoinCodeInput" />
+      </view>
+      <view class="mt-sm">
+        <text class="field-label">你的称呼</text>
+        <input class="field-input" placeholder="如：伴侣 / 妈妈 / 挚友" value="{{joinRelation}}" bindinput="onJoinRelationInput" />
+      </view>
+      <view class="row gap-sm mt-lg">
+        <view class="btn-outline" style="flex:1;" bindtap="closeModals">取消</view>
+        <view class="btn-slate" style="flex:2;" bindtap="submitJoinSpace">{{submitting ? '加入中...' : '加入'}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 抽屉 7：默契盲盒（各自悄悄点亮，撞上自动揭晓并收入共同清单） -->
+  <view class="sheet-mask" wx:if="{{showBlindBoxModal}}" bindtap="closeModals">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="row-between">
+        <view class="serif text-lg text-ink">✦ 默契盲盒</view>
+        <text class="text-xs text-muted" bindtap="closeModals">关闭</text>
+      </view>
+      <view class="text-xs text-sub mt-xs">
+        你悄悄点亮的体验不会暴露给对方；只有双方都点亮同一件事，卡片才会翻面揭晓并自动加入共同清单。
+      </view>
+
+      <!-- 刚刚触发默契的惊喜揭晓条 -->
+      <view wx:if="{{latestMatchTitle}}" class="blindbox-match-card fade-in">
+        <view class="text-xs text-gold font-medium">🎉 原来你们都想一起做这件事！</view>
+        <view class="serif text-base text-ink mt-xs">{{latestMatchTitle}}</view>
+        <view class="text-xs text-moss mt-xs">已自动加入《{{currentSpace.name}}》共同清单 ✓</view>
+      </view>
+
+      <!-- 已揭晓的默契列表 -->
+      <view wx:if="{{sparkMatches.length > 0}}" class="mt-md">
+        <text class="field-label">已达成默契 ({{sparkMatches.length}})</text>
+        <view wx:for="{{sparkMatches}}" wx:key="experienceId" class="blindbox-match-card">
+          <view class="row-between">
+            <text class="badge-moss">双方均点亮 ✓</text>
+            <text class="text-xs text-gold">{{item.matchedNames[0]}} & {{item.matchedNames[1]}}</text>
+          </view>
+          <view class="serif text-base text-ink mt-xs">{{item.title}}</view>
+        </view>
+      </view>
+
+      <!-- 悄悄挑选列表 -->
+      <view class="mt-md">
+        <view class="row-between">
+          <text class="field-label">悄悄点亮你想和 TA 做的事</text>
+          <text class="text-xs text-muted">已点亮 {{mySparkCount}} 件</text>
+        </view>
+
+        <view wx:for="{{blindBoxDeck}}" wx:key="id" class="blindbox-row">
+          <image class="blindbox-thumb" src="{{item.coverImage}}" mode="aspectFill" />
+          <view style="flex: 1; min-width: 0;">
+            <view class="text-xs text-muted">{{item.tag}}</view>
+            <view class="serif text-sm text-ink mt-xs" style="line-height: 1.4;">{{item.title}}</view>
+          </view>
+          <view
+            class="spark-toggle-btn {{item.matched ? 'spark-toggle-matched' : (item.pickedByMe ? 'spark-toggle-on' : '')}}"
+            hover-class="tap-active"
+            data-idx="{{index}}"
+            bindtap="onToggleBlindBoxItem"
+          >{{item.matched ? '已成默契' : (item.pickedByMe ? '已点亮 ✦' : '悄悄点亮')}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 方案 C：盖章归档后的轻量底部补录悬浮条（不打断阅读，随时可补写感受与照片） -->
+  <view
+    wx:if="{{sealedBanner}}"
+    class="sealed-toast-bar {{sealedBanner.kind === 'shared' ? 'sealed-toast-bar-our' : ''}}"
+  >
+    <view style="flex: 1; min-width: 0;">
+      <view style="font-size: 24rpx; font-weight: 500;">
+        ✓ 已盖章转入{{sealedBanner.kind === 'shared' ? '共同经历' : '经历'}} {{sealedBanner.archiveNo}}
+      </view>
+      <view style="font-size: 20rpx; opacity: 0.78; margin-top: 4rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+        《{{sealedBanner.title}}》
+      </view>
+    </view>
+    <view
+      class="sealed-toast-btn {{sealedBanner.kind === 'shared' ? 'sealed-toast-btn-our' : ''}}"
+      hover-class="tap-active"
+      bindtap="openSealedBannerDetail"
+    >{{sealedBanner.kind === 'shared' ? '写感受 / 邀TA ›' : '补一句 / 传图 ›'}}</view>
+    <view class="sealed-toast-close" bindtap="dismissSealedBanner">×</view>
+  </view>
+</view>

@@ -1,0 +1,25 @@
+{
+  "desc": "Life Atlas｜人生图鉴 小程序页面索引规则（私人内容不参与公开收录）",
+  "rules": [
+    {
+      "action": "disallow",
+      "page": "pages/wish-detail/wish-detail"
+    },
+    {
+      "action": "disallow",
+      "page": "pages/space-detail/space-detail"
+    },
+    {
+      "action": "disallow",
+      "page": "pages/shared-wish-detail/shared-wish-detail"
+    },
+    {
+      "action": "disallow",
+      "page": "pages/memory-detail/memory-detail"
+    },
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
+}

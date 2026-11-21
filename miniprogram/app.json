@@ -1,0 +1,56 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/discover/discover",
+    "pages/atlas/atlas",
+    "pages/me/me",
+    "pages/auth/auth",
+    "pages/archive/archive",
+    "pages/wish-detail/wish-detail",
+    "pages/space-detail/space-detail",
+    "pages/shared-wish-detail/shared-wish-detail",
+    "pages/memory-detail/memory-detail",
+    "pages/ai-advisor/ai-advisor"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#F6F3EC",
+    "navigationBarTitleText": "Life Atlas",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F6F3EC"
+  },
+  "tabBar": {
+    "color": "#8D867B",
+    "selectedColor": "#2B4236",
+    "backgroundColor": "#FCFBF8",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页",
+        "iconPath": "assets/icons/home.png",
+        "selectedIconPath": "assets/icons/home-active.png"
+      },
+      {
+        "pagePath": "pages/discover/discover",
+        "text": "探索",
+        "iconPath": "assets/icons/discover.png",
+        "selectedIconPath": "assets/icons/discover-active.png"
+      },
+      {
+        "pagePath": "pages/atlas/atlas",
+        "text": "我的图鉴",
+        "iconPath": "assets/icons/atlas.png",
+        "selectedIconPath": "assets/icons/atlas-active.png"
+      },
+      {
+        "pagePath": "pages/me/me",
+        "text": "我的",
+        "iconPath": "assets/icons/me.png",
+        "selectedIconPath": "assets/icons/me-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
