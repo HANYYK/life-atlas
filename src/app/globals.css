@@ -7,6 +7,12 @@
    风格基调：现代编辑设计 × 极简主义 × 私人数字档案馆 × 生活方式杂志
    ========================================================================== */
 
+:root {
+  /* 本地自托管字体（@fontsource），不依赖 Google Fonts 网络 */
+  --font-display: "Fraunces Variable";
+  --font-sans: "Instrument Sans Variable";
+}
+
 :root,
 [data-theme="warm-paper"] {
   --bg-canvas: #f6f3ec;
@@ -58,6 +64,7 @@
 
 @layer base {
   html {
+    overflow-x: clip;
     background-color: var(--bg-canvas);
     color: var(--ink-primary);
     -webkit-font-smoothing: antialiased;
@@ -141,4 +148,97 @@
 
 .animate-atlas-in {
   animation: atlasFadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ==========================================================================
+   质感层：纸张颗粒 · 压光 · 墨线下划线 · 印章
+   ========================================================================== */
+:root,
+[data-theme="warm-paper"],
+[data-theme="ivory-archive"] {
+  --sheen: rgba(255, 252, 244, 0.55);
+  --grain-opacity: 0.09;
+  --grain-blend: multiply;
+}
+[data-theme="night-ink"] {
+  --sheen: rgba(255, 245, 225, 0.06);
+  --grain-opacity: 0.07;
+  --grain-blend: screen;
+}
+
+.paper-grain {
+  pointer-events: none;
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--grain-blend);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.1 0 0 0 0 0.09 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grainShift 1.2s steps(6) infinite;
+}
+@keyframes grainShift {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -4%); }
+  60% { transform: translate(-4%, -2%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper-grain { animation: none; }
+  .animate-marquee { animation: none !important; }
+}
+
+/* 衬线标题的光学尺寸与软化（Fraunces 可变轴） */
+.font-serif {
+  font-variation-settings: "opsz" 72, "SOFT" 40;
+}
+.display-italic {
+  font-style: italic;
+  font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+}
+
+/* 墨线下划线：从左向右书写，离开时向右收笔 */
+.ink-link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 100% 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  padding-bottom: 1px;
+}
+.ink-link:hover,
+.group:hover .ink-link {
+  background-size: 100% 1px;
+  background-position: 0% 100%;
+}
+
+/* 印刷纸卡：顶部高光 + 细腻压纹 */
+.paper-card {
+  background-color: var(--bg-surface);
+  background-image: linear-gradient(180deg, var(--sheen) 0%, transparent 42%);
+  border: 1px solid var(--border-hairline);
+}
+
+/* 照片相纸白边 */
+.photo-mat {
+  padding: 10px 10px 34px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 1px 2px rgba(28, 27, 24, 0.05), 0 22px 44px -28px rgba(28, 27, 24, 0.35);
+}
+
+/* 刊物细线网格背景 */
+.rule-grid {
+  background-image:
+    linear-gradient(to right, var(--border-hairline) 1px, transparent 1px);
+  background-size: calc(100% / 12) 100%;
+}
+
+/* 出血版：突破内容容器，铺满主阅读区（不含桌面侧栏） */
+:root { --sidebar-w: 0px; }
+@media (min-width: 1024px) { :root { --sidebar-w: 16rem; } }
+.bleed {
+  width: calc(100vw - var(--sidebar-w));
+  margin-left: calc(50% - (100vw - var(--sidebar-w)) / 2);
 }

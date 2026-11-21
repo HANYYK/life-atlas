@@ -14,7 +14,10 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { AtlasSubTabs } from "@/components/atlas/AtlasSubTabs";
+import { ConstellationLegend, WishConstellation } from "@/components/effects/WishConstellation";
+import { Counter, Magnetic, SplitText } from "@/components/motion/primitives";
 import { EditorialCover } from "@/components/ui/EditorialCover";
 import { EditorialModal } from "@/components/ui/EditorialModal";
 import { WishStatusBadge } from "@/components/ui/WishStatusBadge";
@@ -126,69 +129,86 @@ export default function MyListPage() {
   }
 
   return (
-    <div className="space-y-8 animate-atlas-in">
+    <div className="space-y-8">
       <AtlasSubTabs />
 
-      {/* ==================== 1. 刊头与创建按钮 ==================== */}
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-5 border-b border-hairline pb-7">
-        <div className="space-y-2 max-w-2xl">
-          <p className="font-serif text-[11px] uppercase tracking-[0.24em] text-ink-muted">
-            MY ATLAS · 愿望
-          </p>
-          <h1 className="font-serif text-3xl sm:text-4xl font-medium text-ink">
-            我的愿望
+      {/* ==================== 1. 刊头：愿望星图 ==================== */}
+      <header className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center pb-4">
+        <div className="lg:col-span-5 space-y-7">
+          <p className="text-[11px] tracking-[0.3em] uppercase text-accent-moss">My Atlas · Wishes</p>
+          <h1 className="font-serif font-medium text-ink tracking-tight leading-[1.02] text-[52px] sm:text-[76px]">
+            <SplitText text="我的" delay={0.1} />
+            <span className="display-italic text-accent-moss">
+              <SplitText text="星图" delay={0.25} stagger={0.08} />
+            </span>
           </h1>
-          <p className="text-sm text-ink-secondary leading-relaxed">
-            这里只存放你真正动心过的生活愿望。不必给每件事规定死板的限期，也随时允许自己将某件事温柔改为「暂时搁置」或「已不再向往」。
+          <p className="text-sm sm:text-[15px] text-ink-secondary leading-[1.9] max-w-md">
+            每一个真正动心过的愿望，都是夜空里的一颗星。不必给它们规定期限，也允许某颗星暂时黯淡。
           </p>
+          <div className="grid grid-cols-3 gap-4 py-5 border-y border-hairline max-w-md">
+            {[
+              { n: statusCounts.all || 0, t: "颗星" },
+              { n: (statusCounts.in_progress || 0) + (statusCounts.preparing || 0), t: "正在靠近" },
+              { n: statusCounts.experienced || 0, t: "已经抵达" },
+            ].map((it) => (
+              <div key={it.t}>
+                <Counter value={it.n} className="font-serif text-4xl text-ink tabular-nums" />
+                <p className="text-[11px] text-ink-muted mt-1 tracking-widest">{it.t}</p>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <Magnetic>
+              <motion.button
+                type="button"
+                onClick={() => setOpenCreateModal(true)}
+                whileTap={{ scale: 0.95 }}
+                className="group/btn relative overflow-hidden inline-flex items-center gap-2 pl-5 pr-6 py-3 text-sm rounded-full bg-ink text-canvas"
+              >
+                <span className="absolute inset-0 bg-accent-moss translate-y-full transition-transform duration-500 ease-editorial group-hover/btn:translate-y-0" />
+                <Plus className="relative w-4 h-4 transition-transform duration-500 ease-editorial group-hover/btn:rotate-90" />
+                <span className="relative">点亮一颗新愿望</span>
+              </motion.button>
+            </Magnetic>
+            <button
+              type="button"
+              onClick={() => setOpenCategoryModal(true)}
+              className="group/fc inline-flex items-center gap-2 text-sm text-ink"
+            >
+              <FolderPlus className="w-4 h-4" />
+              <span className="ink-link">新建分类</span>
+            </button>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => setOpenCategoryModal(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm rounded-[6px] border border-hairline bg-surface hover:bg-subtle text-ink transition-colors"
-          >
-            <FolderPlus className="w-4 h-4" />
-            <span>新建分类</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setOpenCreateModal(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm rounded-[6px] bg-accent-moss text-white hover:opacity-95 transition-opacity shadow-paper"
-          >
-            <Plus className="w-4 h-4" />
-            <span>创建新愿望</span>
-          </button>
-        </div>
+        <motion.div
+          className="lg:col-span-7 relative rounded-[20px] bg-[#1c1b18] text-[#ece8df] shadow-elevated p-4 sm:p-6 overflow-hidden"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
+        >
+          {/* 夜空的暖色晕光 */}
+          <div className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[radial-gradient(circle,rgba(226,187,134,0.16),transparent_65%)]" />
+          <div className="relative flex items-center justify-between text-[10px] tracking-[0.28em] uppercase text-[#ece8df]/55 mb-2">
+            <span>Constellation of Wishes</span>
+            <span className="font-serif italic normal-case tracking-normal text-xs">悬停查看 · 点击打开</span>
+          </div>
+          <WishConstellation wishes={wishes} />
+          <div className="relative pt-3 border-t border-[#ece8df]/10">
+            <ConstellationLegend />
+          </div>
+        </motion.div>
       </header>
 
       {/* ==================== 2. 六种生命状态书签栏（移动端单行横向滑动） ==================== */}
       <div className="flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-1">
-        <button
-          type="button"
-          onClick={() => setStatusFilter("all")}
-          className={`shrink-0 px-3.5 py-2 sm:py-1.5 text-xs sm:text-sm rounded-[5px] border transition-colors ${
-            statusFilter === "all"
-              ? "bg-ink text-canvas border-ink"
-              : "bg-surface text-ink-secondary border-hairline hover:bg-subtle"
-          }`}
-        >
-          全部（{statusCounts.all || 0}）
-        </button>
+        <StatusPill active={statusFilter === "all"} onClick={() => setStatusFilter("all")}>
+          全部 <span className="opacity-60 tabular-nums">{statusCounts.all || 0}</span>
+        </StatusPill>
         {WISH_STATUS_LIST.map((st) => (
-          <button
-            key={st.key}
-            type="button"
-            onClick={() => setStatusFilter(st.key)}
-            className={`shrink-0 px-3.5 py-2 sm:py-1.5 text-xs sm:text-sm rounded-[5px] border transition-colors ${
-              statusFilter === st.key
-                ? "bg-ink text-canvas border-ink"
-                : "bg-surface text-ink-secondary border-hairline hover:bg-subtle"
-            }`}
-          >
-            {st.label}（{statusCounts[st.key] || 0}）
-          </button>
+          <StatusPill key={st.key} active={statusFilter === st.key} onClick={() => setStatusFilter(st.key)}>
+            {st.label} <span className="opacity-60 tabular-nums">{statusCounts[st.key] || 0}</span>
+          </StatusPill>
         ))}
       </div>
 
@@ -269,26 +289,28 @@ export default function MyListPage() {
           <button
             type="button"
             onClick={() => setViewMode("grid")}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-[4px] transition-colors ${
-              viewMode === "grid"
-                ? "bg-subtle text-ink font-medium"
-                : "text-ink-muted hover:text-ink"
+            className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-[6px] transition-colors ${
+              viewMode === "grid" ? "text-ink font-medium" : "text-ink-muted hover:text-ink"
             }`}
           >
-            <LayoutGrid className="w-3.5 h-3.5" />
-            <span>画册网格</span>
+            {viewMode === "grid" && (
+              <motion.span layoutId="wish-view-pill" className="absolute inset-0 rounded-[6px] bg-subtle" transition={{ type: "spring", stiffness: 400, damping: 32 }} />
+            )}
+            <LayoutGrid className="relative w-3.5 h-3.5" />
+            <span className="relative">画册网格</span>
           </button>
           <button
             type="button"
             onClick={() => setViewMode("list")}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-[4px] transition-colors ${
-              viewMode === "list"
-                ? "bg-subtle text-ink font-medium"
-                : "text-ink-muted hover:text-ink"
+            className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-[6px] transition-colors ${
+              viewMode === "list" ? "text-ink font-medium" : "text-ink-muted hover:text-ink"
             }`}
           >
-            <List className="w-3.5 h-3.5" />
-            <span>目录列表</span>
+            {viewMode === "list" && (
+              <motion.span layoutId="wish-view-pill" className="absolute inset-0 rounded-[6px] bg-subtle" transition={{ type: "spring", stiffness: 400, damping: 32 }} />
+            )}
+            <List className="relative w-3.5 h-3.5" />
+            <span className="relative">目录列表</span>
           </button>
         </div>
       </div>
@@ -343,20 +365,28 @@ export default function MyListPage() {
         </div>
       ) : viewMode === "grid" ? (
         /* ---------- 画册网格视图 ---------- */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredWishes.map((wish) => (
-            <article
+        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <AnimatePresence mode="popLayout">
+          {filteredWishes.map((wish, idx) => (
+            <motion.article
               key={wish.id}
-              className={`group flex flex-col bg-surface border border-hairline rounded-[8px] overflow-hidden shadow-paper hover:border-ink-muted/70 transition-all ${
-                wish.status === "released" ? "opacity-75" : ""
+              layout
+              initial={{ opacity: 0, y: 30, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.2 } }}
+              transition={{ type: "spring", stiffness: 220, damping: 26, delay: Math.min(idx, 8) * 0.04 }}
+              whileHover={{ y: -6 }}
+              className={`group flex flex-col paper-card rounded-[14px] overflow-hidden shadow-paper hover:shadow-elevated transition-shadow duration-500 ${
+                wish.status === "released" ? "opacity-70 grayscale" : ""
               }`}
             >
-              <Link href={`/my-list/detail?id=${encodeURIComponent(wish.id)}`} className="block relative">
+              <Link href={`/my-list/detail?id=${encodeURIComponent(wish.id)}`} className="block relative overflow-hidden">
                 <EditorialCover
                   src={wish.coverImage}
                   alt={wish.title}
                   category={wish.category}
                   aspectClassName="aspect-[16/10]"
+                  className="transition-transform duration-[1.4s] ease-editorial group-hover:scale-[1.08]"
                 />
                 <div className="absolute top-3 left-3">
                   <span className="px-2.5 py-0.5 text-[11px] rounded-[4px] bg-surface/92 text-ink border border-hairline backdrop-blur-sm">
@@ -383,7 +413,7 @@ export default function MyListPage() {
 
                   <Link
                     href={`/my-list/detail?id=${encodeURIComponent(wish.id)}`}
-                    className="block text-base font-medium text-ink group-hover:text-accent-moss transition-colors leading-snug"
+                    className="block font-serif text-lg text-ink group-hover:text-accent-moss transition-colors leading-snug"
                   >
                     {wish.title}
                   </Link>
@@ -456,9 +486,10 @@ export default function MyListPage() {
                   </div>
                 </div>
               </div>
-            </article>
+            </motion.article>
           ))}
-        </div>
+          </AnimatePresence>
+        </motion.div>
       ) : (
         /* ---------- 目录索引列表视图 ---------- */
         <div className="bg-surface border border-hairline rounded-[8px] divide-y divide-hairline overflow-hidden shadow-paper">
@@ -677,5 +708,34 @@ export default function MyListPage() {
         </div>
       </EditorialModal>
     </div>
+  );
+}
+
+function StatusPill({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`relative shrink-0 px-4 py-2 sm:py-1.5 text-xs sm:text-sm rounded-full border transition-colors ${
+        active ? "text-canvas border-transparent" : "text-ink-secondary border-hairline hover:text-ink hover:border-ink-muted"
+      }`}
+    >
+      {active && (
+        <motion.span
+          layoutId="wish-status-pill"
+          className="absolute inset-0 rounded-full bg-ink"
+          transition={{ type: "spring", stiffness: 400, damping: 32 }}
+        />
+      )}
+      <span className="relative inline-flex items-center gap-1.5">{children}</span>
+    </button>
   );
 }

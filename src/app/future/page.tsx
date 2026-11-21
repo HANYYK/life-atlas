@@ -13,7 +13,10 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
+import { motion } from "motion/react";
 import { AtlasSubTabs } from "@/components/atlas/AtlasSubTabs";
+import { HorizonScene } from "@/components/effects/HorizonScene";
+import { SplitText } from "@/components/motion/primitives";
 import { EditorialModal } from "@/components/ui/EditorialModal";
 import { useAtlas } from "@/context/AtlasContext";
 import {
@@ -172,27 +175,34 @@ export default function FutureMePage() {
   const lifeVersions = atlas?.lifeVersions || [];
 
   return (
-    <div className="space-y-14 animate-atlas-in">
+    <div className="space-y-14">
       <AtlasSubTabs />
 
-      {/* ==================== 1. 刊头宣言 ==================== */}
-      <header className="border-b border-hairline pb-7 space-y-2 max-w-3xl">
-        <p className="font-serif text-[11px] uppercase tracking-[0.24em] text-ink-muted">
-          MY ATLAS · 未来
-        </p>
-        <h1 className="font-serif text-3xl sm:text-4xl font-medium text-ink">
-          我的未来
-        </h1>
-        <p className="text-sm text-ink-secondary leading-relaxed">
-          这不是一份用来考核自己的刚性计划书，而是一处安静的望远镜。把你对当下、未来与远方的诚实想象留在这里，允许它们随着时间自然生长或改变。
-        </p>
+      {/* ==================== 1. 首屏：三重地平线 ==================== */}
+      <header className="relative">
+        <div className="relative z-10 max-w-2xl space-y-6 pt-2">
+          <p className="text-[11px] tracking-[0.3em] uppercase text-accent-moss">My Atlas · Future</p>
+          <h1 className="font-serif font-medium text-ink tracking-tight leading-[1.02] text-[52px] sm:text-[80px]">
+            <SplitText text="望向" delay={0.1} />
+            <span className="display-italic text-accent-ochre">
+              <SplitText text="地平线" delay={0.25} stagger={0.08} />
+            </span>
+          </h1>
+          <p className="text-sm sm:text-[15px] text-ink-secondary leading-[1.9] max-w-lg">
+            这不是一份用来考核自己的计划书，而是一处安静的望远镜。近处是现在，再远是一到三年，最远处是不受限制的人生。
+          </p>
+        </div>
+        <div className="bleed -mt-16 sm:-mt-28">
+          <HorizonScene className="h-[300px] sm:h-[420px]" />
+        </div>
       </header>
 
       {/* ==================== 2. 三个时间维度思考 ==================== */}
       <section className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-medium text-ink">三个人生时间维度</h2>
+            <p className="text-[10px] tracking-[0.3em] uppercase text-ink-muted">Chapter I · Three Horizons</p>
+            <h2 className="font-serif text-3xl sm:text-4xl text-ink mt-1">三个人生<span className="display-italic">时间维度</span></h2>
             <p className="text-xs text-ink-muted">
               随时修订你的阶段思考，最近保存于{" "}
               {formatEditorialDate(atlas?.futureHorizons.updatedAt)}
@@ -223,13 +233,14 @@ export default function FutureMePage() {
               key={tab.key}
               type="button"
               onClick={() => setActiveMobileHorizon(tab.key)}
-              className={`py-2 text-xs rounded-[4px] transition-colors ${
-                activeMobileHorizon === tab.key
-                  ? "bg-accent-moss text-white font-medium"
-                  : "text-ink-secondary hover:bg-subtle"
+              className={`relative py-2 text-xs rounded-[4px] transition-colors ${
+                activeMobileHorizon === tab.key ? "text-white font-medium" : "text-ink-secondary"
               }`}
             >
-              {tab.label}
+              {activeMobileHorizon === tab.key && (
+                <motion.span layoutId="horizon-tab" className="absolute inset-0 rounded-[4px] bg-accent-moss" transition={{ type: "spring", stiffness: 400, damping: 32 }} />
+              )}
+              <span className="relative">{tab.label}</span>
             </button>
           ))}
         </div>
@@ -239,13 +250,14 @@ export default function FutureMePage() {
           <div
             className={`${
               activeMobileHorizon === "now" ? "flex" : "hidden lg:flex"
-            } p-5 sm:p-6 bg-surface border border-hairline rounded-[8px] shadow-paper flex-col space-y-3`}
+            } relative p-6 sm:p-7 paper-card rounded-[16px] shadow-print flex-col space-y-4 overflow-hidden transition-shadow duration-500 hover:shadow-elevated focus-within:shadow-elevated`}
           >
             <div className="space-y-1">
               <span className="font-serif text-[11px] tracking-[0.2em] uppercase text-accent-moss">
                 HORIZON I · PRESENT
               </span>
-              <h3 className="text-base font-medium text-ink">
+              <span aria-hidden="true" className="absolute -right-2 -top-6 font-serif italic text-[110px] leading-none text-accent-moss/10 select-none">I</span>
+              <h3 className="font-serif text-xl text-ink leading-snug">
                 现在：我正在经历什么？
               </h3>
               <p className="text-xs text-ink-muted">
@@ -260,7 +272,7 @@ export default function FutureMePage() {
                 setHorizonDirty(true);
               }}
               placeholder="此刻我正处于怎样的人生季节？每天最占据我心神和最滋养我的是什么……"
-              className="w-full flex-1 p-3.5 text-sm bg-canvas border border-hairline rounded text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-moss leading-relaxed"
+              className="relative w-full flex-1 p-4 text-sm bg-canvas/60 border border-hairline rounded-[10px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-moss focus:bg-canvas leading-[1.9] transition-colors bg-[linear-gradient(transparent_calc(1.9em-1px),var(--border-hairline)_calc(1.9em-1px),var(--border-hairline)_1.9em,transparent_1.9em)] bg-[length:100%_1.9em] bg-local"
             />
           </div>
 
@@ -268,13 +280,14 @@ export default function FutureMePage() {
           <div
             className={`${
               activeMobileHorizon === "next" ? "flex" : "hidden lg:flex"
-            } p-5 sm:p-6 bg-surface border border-hairline rounded-[8px] shadow-paper flex-col space-y-3`}
+            } relative p-6 sm:p-7 paper-card rounded-[16px] shadow-print flex-col space-y-4 overflow-hidden transition-shadow duration-500 hover:shadow-elevated focus-within:shadow-elevated`}
           >
             <div className="space-y-1">
               <span className="font-serif text-[11px] tracking-[0.2em] uppercase text-accent-slate">
                 HORIZON II · NEXT 1–3 YEARS
               </span>
-              <h3 className="text-base font-medium text-ink">
+              <span aria-hidden="true" className="absolute -right-2 -top-6 font-serif italic text-[110px] leading-none text-accent-slate/10 select-none">II</span>
+              <h3 className="font-serif text-xl text-ink leading-snug">
                 下一阶段：未来 1 至 3 年，我希望发生什么变化？
               </h3>
               <p className="text-xs text-ink-muted">
@@ -289,7 +302,7 @@ export default function FutureMePage() {
                 setHorizonDirty(true);
               }}
               placeholder="未来一到三年，我希望在居住环境、创作、关系或内心秩序上发生哪些温和的转变……"
-              className="w-full flex-1 p-3.5 text-sm bg-canvas border border-hairline rounded text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-moss leading-relaxed"
+              className="relative w-full flex-1 p-4 text-sm bg-canvas/60 border border-hairline rounded-[10px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-moss focus:bg-canvas leading-[1.9] transition-colors bg-[linear-gradient(transparent_calc(1.9em-1px),var(--border-hairline)_calc(1.9em-1px),var(--border-hairline)_1.9em,transparent_1.9em)] bg-[length:100%_1.9em] bg-local"
             />
           </div>
 
@@ -297,13 +310,14 @@ export default function FutureMePage() {
           <div
             className={`${
               activeMobileHorizon === "distant" ? "flex" : "hidden lg:flex"
-            } p-5 sm:p-6 bg-surface border border-hairline rounded-[8px] shadow-paper flex-col space-y-3`}
+            } relative p-6 sm:p-7 paper-card rounded-[16px] shadow-print flex-col space-y-4 overflow-hidden transition-shadow duration-500 hover:shadow-elevated focus-within:shadow-elevated`}
           >
             <div className="space-y-1">
               <span className="font-serif text-[11px] tracking-[0.2em] uppercase text-accent-ochre">
                 HORIZON III · UNBOUNDED
               </span>
-              <h3 className="text-base font-medium text-ink">
+              <span aria-hidden="true" className="absolute -right-2 -top-6 font-serif italic text-[110px] leading-none text-accent-ochre/10 select-none">III</span>
+              <h3 className="font-serif text-xl text-ink leading-snug">
                 更远的未来：如果不受眼前条件限制，我想怎样生活？
               </h3>
               <p className="text-xs text-ink-muted">
@@ -318,7 +332,7 @@ export default function FutureMePage() {
                 setHorizonDirty(true);
               }}
               placeholder="如果不用迎合任何世俗模板，我理想中的栖居地、日常劳作与陪伴关系会是什么模样……"
-              className="w-full flex-1 p-3.5 text-sm bg-canvas border border-hairline rounded text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-moss leading-relaxed"
+              className="relative w-full flex-1 p-4 text-sm bg-canvas/60 border border-hairline rounded-[10px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-moss focus:bg-canvas leading-[1.9] transition-colors bg-[linear-gradient(transparent_calc(1.9em-1px),var(--border-hairline)_calc(1.9em-1px),var(--border-hairline)_1.9em,transparent_1.9em)] bg-[length:100%_1.9em] bg-local"
             />
           </div>
         </div>
@@ -331,7 +345,7 @@ export default function FutureMePage() {
             <p className="font-serif text-[11px] uppercase tracking-[0.2em] text-ink-muted">
               TIME CAPSULE LETTERS
             </p>
-            <h2 className="text-xl font-medium text-ink">写给未来的自己</h2>
+            <h2 className="font-serif text-3xl sm:text-4xl text-ink">写给<span className="display-italic text-accent-ochre">未来</span>的自己</h2>
             <p className="text-xs sm:text-sm text-ink-secondary">
               写一封设定开启日期的信。在开启日到来前，信件将保持火漆封存状态；到期后方可拆封阅读。
             </p>
@@ -356,71 +370,113 @@ export default function FutureMePage() {
             还没有封存的未来信件。写下此刻的心境，送给半年或三年后的自己吧。
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {letters.map((lt) => {
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-12 pt-4">
+            {letters.map((lt, idx) => {
               const daysLeft = getDaysUntil(lt.unlockDate);
               const isLocked = daysLeft > 0;
+              const openLetter = async () => {
+                if (isLocked) return;
+                await openFutureLetter(lt.id);
+                setReadingLetter(lt);
+              };
 
               return (
-                <div
+                <motion.div
                   key={lt.id}
-                  className="p-6 bg-surface border border-hairline rounded-[8px] shadow-paper flex flex-col justify-between space-y-5"
+                  initial={{ opacity: 0, y: 40, rotate: idx % 2 ? 1.5 : -1.5 }}
+                  whileInView={{ opacity: 1, y: 0, rotate: idx % 2 ? 0.8 : -0.8 }}
+                  viewport={{ once: true }}
+                  transition={{ type: "spring", stiffness: 120, damping: 16 }}
+                  className="space-y-4"
                 >
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between text-xs">
-                      {isLocked ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-accent-ochre-soft text-accent-ochre font-medium">
-                          <Lock className="w-3 h-3" />
-                          <span>封存中 · 还有 {daysLeft} 天开启</span>
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-accent-moss-soft text-accent-moss font-medium">
-                          <MailOpen className="w-3.5 h-3.5" />
-                          <span>已到开启日 · 可拆阅</span>
-                        </span>
-                      )}
-                      <span className="text-ink-muted">
-                        写于 {formatEditorialDate(lt.createdAt)}
+                  <motion.div
+                    initial="rest"
+                    animate="rest"
+                    whileHover="hover"
+                    onClick={openLetter}
+                    className={`relative aspect-[1.6/1] [perspective:1200px] ${isLocked ? "cursor-default" : "cursor-pointer"}`}
+                  >
+                    {/* 信封背面 */}
+                    <div className="absolute inset-0 rounded-[10px] bg-[#e9dfcb] shadow-[0_30px_50px_-30px_rgba(60,45,25,0.55)]" />
+
+                    {/* 信纸：已到期可抽出一截 */}
+                    <motion.div
+                      variants={{ rest: { y: 0 }, hover: { y: isLocked ? -4 : "-38%" } }}
+                      transition={{ type: "spring", stiffness: 180, damping: 18, delay: isLocked ? 0 : 0.15 }}
+                      className="absolute inset-x-[7%] top-[8%] bottom-[10%] rounded-[4px] bg-[#fbf8f1] p-4 sm:p-5 shadow-sm text-[#1c1b18] bg-[linear-gradient(transparent_23px,#e7dfcf_24px)] bg-[length:100%_24px]"
+                      style={{ zIndex: 10 }}
+                    >
+                      <p className="font-serif text-base sm:text-lg leading-snug">《{lt.title}》</p>
+                      <p className="mt-2 text-xs leading-[24px] text-[#57534c] line-clamp-3">
+                        {isLocked ? "此信已封缄，等到约定的那一天再读。" : lt.content}
+                      </p>
+                    </motion.div>
+
+                    {/* 信封前袋 */}
+                    <svg viewBox="0 0 160 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full rounded-[10px]" style={{ zIndex: 20 }}>
+                      <path d="M0 100 L0 1 L80 66 L160 1 L160 100 Z" fill="#e3d6bd" />
+                      <path d="M0 100 L80 60 L160 100" fill="none" stroke="#cdbd9e" strokeWidth="0.4" />
+                    </svg>
+
+                    {/* 封盖：已到期时悬停翻开 */}
+                    <motion.div
+                      variants={{
+                        rest: { rotateX: 0, zIndex: 30 },
+                        hover: { rotateX: isLocked ? 0 : 178, zIndex: isLocked ? 30 : 5 },
+                      }}
+                      transition={{ type: "spring", stiffness: 140, damping: 18 }}
+                      className="absolute inset-x-0 top-0 h-[70%] origin-top [transform-style:preserve-3d]"
+                    >
+                      <svg viewBox="0 0 160 70" preserveAspectRatio="none" className="h-full w-full drop-shadow-[0_2px_2px_rgba(90,70,40,0.15)]">
+                        <path d="M0 0 L160 0 L80 68 Z" fill="#dccdb0" />
+                        <path d="M0 0 L80 68 L160 0" fill="none" stroke="#c7b591" strokeWidth="0.5" />
+                      </svg>
+                    </motion.div>
+
+                    {/* 火漆印 */}
+                    <motion.div
+                      variants={{ rest: { scale: 1, rotate: 0, opacity: 1 }, hover: isLocked ? { scale: 1.06, rotate: -6 } : { scale: 0.6, opacity: 0 } }}
+                      transition={{ type: "spring", stiffness: 260, damping: 14 }}
+                      className="absolute left-1/2 top-[66%] -translate-x-1/2 -translate-y-1/2 w-14 h-14 sm:w-16 sm:h-16"
+                      style={{ zIndex: 40 }}
+                    >
+                      <svg viewBox="0 0 100 100" className="h-full w-full drop-shadow-[0_4px_6px_rgba(90,40,20,0.35)]">
+                        <path d="M50 4 C62 6 70 2 78 12 C90 18 92 30 96 42 C98 56 94 66 88 76 C80 88 68 94 54 96 C40 98 28 94 18 86 C8 76 2 64 4 50 C4 36 10 22 22 14 C30 8 40 2 50 4 Z" fill={isLocked ? "#9a3f2c" : "#6e7d5f"} />
+                        <circle cx="50" cy="50" r="30" fill="none" stroke="#f3d9b5" strokeOpacity="0.45" strokeWidth="1.2" />
+                      </svg>
+                      <span className="absolute inset-0 flex items-center justify-center">
+                        {isLocked ? <Lock className="w-5 h-5 text-[#f3d9b5]" /> : <MailOpen className="w-5 h-5 text-[#f3eee3]" />}
                       </span>
+                    </motion.div>
+
+                    {/* 邮戳 */}
+                    <div className="absolute right-4 bottom-3 text-right font-mono text-[9px] leading-tight text-[#8a7350]" style={{ zIndex: 25 }}>
+                      <p>POSTED {lt.createdAt.slice(0, 10)}</p>
+                      <p>OPEN ON {lt.unlockDate}</p>
                     </div>
+                  </motion.div>
 
-                    <h3 className="font-serif text-lg font-medium text-ink">
-                      《{lt.title}》
-                    </h3>
-
-                    {lt.moodWhenWritten && (
-                      <p className="text-xs text-ink-muted">
-                        落笔时的心境：{lt.moodWhenWritten}
-                      </p>
-                    )}
-
-                    {isLocked ? (
-                      <div className="p-4 bg-canvas border border-dashed border-hairline rounded text-xs text-ink-muted leading-relaxed">
-                        信件正文已封缄保护。请耐心等待至{" "}
-                        <strong className="text-ink-secondary">
-                          {formatEditorialDate(lt.unlockDate)}
-                        </strong>{" "}
-                        再来亲手拆开它。
-                      </div>
-                    ) : (
-                      <p className="text-xs sm:text-sm text-ink-secondary line-clamp-2 leading-relaxed">
-                        {lt.content}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="flex items-center justify-between pt-3 border-t border-hairline text-xs">
-                    <span className="text-ink-muted">
-                      约定开启：{formatEditorialDate(lt.unlockDate)}
-                    </span>
-
-                    <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-between gap-3 px-1 text-xs">
+                    <div className="min-w-0">
+                      {isLocked ? (
+                        <p className="inline-flex items-center gap-1.5 text-accent-ochre font-medium">
+                          <span className="font-serif italic text-2xl leading-none tabular-nums">{daysLeft}</span>
+                          <span>天后开启</span>
+                        </p>
+                      ) : (
+                        <p className="inline-flex items-center gap-1.5 text-accent-moss font-medium">
+                          <MailOpen className="w-3.5 h-3.5" /> 已到开启日 · 悬停信封抽出信纸
+                        </p>
+                      )}
+                      {lt.moodWhenWritten && (
+                        <p className="text-ink-muted truncate mt-0.5">落笔时的心境：{lt.moodWhenWritten}</p>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0">
                       <button
                         type="button"
                         onClick={() => {
-                          if (
-                            window.confirm(`确定要移除信件《${lt.title}》吗？`)
-                          ) {
+                          if (window.confirm(`确定要移除信件《${lt.title}》吗？`)) {
                             deleteFutureLetter(lt.id);
                           }
                         }}
@@ -429,22 +485,18 @@ export default function FutureMePage() {
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
-
                       {!isLocked && (
                         <button
                           type="button"
-                          onClick={async () => {
-                            await openFutureLetter(lt.id);
-                            setReadingLetter(lt);
-                          }}
-                          className="px-3.5 py-1.5 rounded bg-accent-moss text-white hover:opacity-95"
+                          onClick={openLetter}
+                          className="px-3.5 py-1.5 rounded-full bg-accent-moss text-white hover:opacity-95"
                         >
-                          拆信阅读 →
+                          拆信阅读
                         </button>
                       )}
                     </div>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
           </div>

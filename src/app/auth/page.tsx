@@ -168,7 +168,7 @@ export default function WebAuthPage() {
   }
 
   return (
-    <div className="max-w-lg mx-auto py-4 sm:py-8 space-y-6 animate-atlas-in">
+    <div className="max-w-lg mx-auto py-4 sm:py-8 space-y-6">
       <div>
         <Link
           href="/"

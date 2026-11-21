@@ -14,6 +14,7 @@ import {
   Sun,
   User,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { AmbientAudioPlayer } from "@/components/layout/AmbientAudioPlayer";
 import { MobileQuickCaptureFab } from "@/components/layout/MobileQuickCaptureFab";
 import { AmbientAudioProvider } from "@/context/AudioContext";
@@ -106,8 +107,8 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
               Personal Archive
             </p>
             <div className="flex items-baseline gap-2">
-              <span className="font-serif text-2xl font-semibold tracking-wide text-ink">
-                Life Atlas
+              <span className="font-serif text-[28px] font-medium tracking-tight text-ink leading-none">
+                Life <span className="display-italic text-accent-moss">Atlas</span>
               </span>
             </div>
             <p className="text-sm text-ink-secondary mt-0.5 tracking-widest">
@@ -131,14 +132,20 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
                 className={cn(
                   "group relative flex items-center justify-between px-3.5 py-2.5 rounded-[6px] transition-colors",
                   active
-                    ? "bg-accent-moss-soft text-accent-moss font-medium"
-                    : "text-ink-secondary hover:text-ink hover:bg-subtle/70"
+                    ? "text-accent-moss font-medium"
+                    : "text-ink-secondary hover:text-ink"
                 )}
               >
                 {active && (
-                  <span className="absolute left-0 top-2 bottom-2 w-[2.5px] bg-accent-moss rounded-r" />
+                  <motion.span
+                    layoutId="desk-nav-pill"
+                    className="absolute inset-0 rounded-[6px] bg-accent-moss-soft"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  >
+                    <span className="absolute left-0 top-2 bottom-2 w-[2.5px] bg-accent-moss rounded-r" />
+                  </motion.span>
                 )}
-                <div className="flex items-center gap-3">
+                <div className="relative flex items-center gap-3 transition-transform duration-500 ease-editorial group-hover:translate-x-1">
                   <Icon
                     className={cn(
                       "w-4 h-4 transition-colors",
@@ -149,7 +156,7 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
                   />
                   <span className="text-sm tracking-wide">{item.label}</span>
                 </div>
-                <span className="font-serif text-[10px] tracking-[0.14em] text-ink-muted/80">
+                <span className="relative font-serif italic text-[11px] tracking-[0.1em] text-ink-muted/80">
                   {item.en.slice(0, 2)}
                 </span>
               </Link>
@@ -261,7 +268,7 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* ==================== 中央主内容阅读区 ==================== */}
-      <main className="flex-1 lg:pl-64 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-16">
+      <main className="flex-1 min-w-0 lg:pl-64 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 py-5 sm:py-10">
           {children}
         </div>
@@ -288,9 +295,19 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
               )}
             >
               {active && (
-                <span className="absolute top-0 left-5 right-5 h-[2px] bg-accent-moss rounded-b" />
+                <motion.span
+                  layoutId="mobile-nav-ink"
+                  className="absolute top-0 left-5 right-5 h-[2px] bg-accent-moss rounded-b"
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                />
               )}
-              <Icon className="w-[18px] h-[18px] mb-0.5" />
+              <motion.span
+                animate={{ y: active ? -1 : 0, scale: active ? 1.08 : 1 }}
+                transition={{ type: "spring", stiffness: 400, damping: 22 }}
+                className="mb-0.5"
+              >
+                <Icon className="w-[18px] h-[18px]" />
+              </motion.span>
               <span className="text-[11px] leading-tight">
                 {item.mobileLabel}
               </span>
@@ -300,20 +317,31 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
       </nav>
 
       {/* ==================== 全局温和通知签条 ==================== */}
-      {toast && (
-        <div
-          role="status"
-          onClick={dismissToast}
-          className={cn(
-            "fixed bottom-[calc(5.2rem+env(safe-area-inset-bottom))] lg:bottom-7 left-4 right-4 sm:left-auto lg:right-8 z-50 sm:max-w-sm px-4 py-3 rounded-[8px] border shadow-elevated text-xs sm:text-sm cursor-pointer animate-atlas-in",
-            toast.tone === "warn"
-              ? "bg-surface border-accent-ochre text-ink"
-              : "bg-ink text-canvas border-ink"
-          )}
-        >
-          {toast.text}
-        </div>
-      )}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            key={toast.text}
+            role="status"
+            onClick={dismissToast}
+            initial={{ opacity: 0, y: 24, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 320, damping: 26 }}
+            className={cn(
+              "fixed bottom-[calc(5.2rem+env(safe-area-inset-bottom))] lg:bottom-7 left-4 right-4 sm:left-auto lg:right-8 z-50 sm:max-w-sm px-4 py-3 rounded-[10px] border shadow-elevated text-xs sm:text-sm cursor-pointer flex items-center gap-3",
+              toast.tone === "warn"
+                ? "bg-surface border-accent-ochre text-ink"
+                : "bg-ink text-canvas border-ink"
+            )}
+          >
+            <span className="relative flex w-2 h-2 shrink-0">
+              <span className="absolute inset-0 rounded-full bg-accent-ochre animate-ink-pulse" />
+              <span className="relative w-2 h-2 rounded-full bg-accent-ochre" />
+            </span>
+            <span>{toast.text}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
     </AmbientAudioProvider>
   );

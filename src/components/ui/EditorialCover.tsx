@@ -95,7 +95,12 @@ export function EditorialCover({
           />
         </svg>
 
-        <div className="relative z-10 flex items-center justify-between text-[11px] tracking-[0.18em] uppercase text-ink-muted font-serif">
+        <div
+          className={cn(
+            "relative z-10 flex items-center justify-between text-[11px] tracking-[0.18em] uppercase text-ink-muted font-serif transition-opacity duration-500",
+            !showFallbackArt && imgLoaded && "opacity-0"
+          )}
+        >
           <span>{catMeta?.englishLabel || "LIFE ATLAS ARCHIVE"}</span>
           {catalogCode && <span>{catalogCode}</span>}
         </div>

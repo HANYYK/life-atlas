@@ -20,6 +20,9 @@ import {
   Upload,
 } from "lucide-react";
 import { WebAccountCard } from "@/components/auth/WebAccountCard";
+import { ArchiveCard } from "@/components/effects/ArchiveCard";
+import { CuriosityRadar } from "@/components/effects/CuriosityRadar";
+import { SplitText } from "@/components/motion/primitives";
 import { InspirationDetailModal } from "@/components/discover/InspirationDetailModal";
 import { WishFormModal } from "@/components/wishes/WishFormModal";
 import { useAtlas } from "@/context/AtlasContext";
@@ -191,18 +194,36 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="space-y-12 animate-atlas-in">
-      {/* ==================== 1. 刊头 ==================== */}
-      <header className="border-b border-hairline pb-7 space-y-2 max-w-3xl">
-        <p className="font-serif text-[11px] uppercase tracking-[0.24em] text-ink-muted">
-          04 · PROFILE
-        </p>
-        <h1 className="font-serif text-3xl sm:text-4xl font-medium text-ink">
-          我的
-        </h1>
-        <p className="text-sm text-ink-secondary leading-relaxed">
-          管理你的个人资料、兴趣设置、阅读主题以及隐私与数据备份。愿望与经历均归属在「我的图鉴」中，不在此处重复堆叠。
-        </p>
+    <div className="space-y-12">
+      {/* ==================== 1. 首屏：人生图鉴借阅证 ==================== */}
+      <header className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div className="lg:col-span-5 space-y-6">
+          <p className="text-[11px] tracking-[0.3em] uppercase text-accent-moss">Chapter IV · Profile</p>
+          <h1 className="font-serif font-medium text-ink tracking-tight leading-[1.02] text-[52px] sm:text-[80px]">
+            <SplitText text="我的" delay={0.1} />
+            <span className="display-italic text-accent-moss">
+              <SplitText text="档案" delay={0.25} stagger={0.08} />
+            </span>
+          </h1>
+          <p className="text-sm sm:text-[15px] text-ink-secondary leading-[1.9] max-w-md">
+            这是你在这座私人档案馆的借阅证。管理个人资料、兴趣、阅读主题以及数据备份——所有内容默认只属于你。
+          </p>
+          <p className="hidden lg:block text-xs text-ink-muted">把鼠标移到卡片上，看看它的金箔。</p>
+        </div>
+        <div className="lg:col-span-7">
+          <ArchiveCard
+            name={atlas.profile.nickname || "旅人"}
+            stage={atlas.profile.stageLabel}
+            motto={atlas.profile.motto}
+            archiveNo={`LA-${(atlas.profile.createdAt || "").slice(0, 4)}-${(atlas.profile.createdAt || "").slice(5, 7)}${(atlas.profile.createdAt || "").slice(8, 10)}`}
+            since={(atlas.profile.createdAt || "").slice(0, 10).replace(/-/g, ".")}
+            stats={[
+              { label: "愿望", value: atlas.wishes.length },
+              { label: "经历", value: atlas.memories.length },
+              { label: "信件", value: atlas.letters.length },
+            ]}
+          />
+        </div>
       </header>
 
       {/* ==================== 1.5 账号登录与安全中心 ==================== */}
@@ -213,7 +234,7 @@ export default function ProfilePage() {
         {/* 个人资料编辑 */}
         <form
           onSubmit={handleSaveProfile}
-          className="p-6 sm:p-7 bg-surface border border-hairline rounded-[8px] shadow-paper space-y-4"
+          className="p-6 sm:p-7 paper-card rounded-[16px] shadow-print space-y-4"
         >
           <div className="flex items-center justify-between border-b border-hairline pb-3">
             <h2 className="text-base font-medium text-ink">个人资料</h2>
@@ -301,53 +322,38 @@ export default function ProfilePage() {
       </section>
 
       {/* ==================== 3. 兴趣地图（Interest Atlas） ==================== */}
-      <section className="p-6 sm:p-8 bg-surface border border-hairline rounded-[8px] shadow-paper space-y-5">
+      <section className="p-6 sm:p-10 paper-card rounded-[20px] shadow-print space-y-6">
         <div className="space-y-1">
           <p className="font-serif text-[11px] uppercase tracking-[0.2em] text-ink-muted">
             PERSONAL CURIOSITY TOPOGRAPHY
           </p>
-          <h2 className="text-lg font-medium text-ink">我的兴趣地图</h2>
+          <h2 className="font-serif text-3xl sm:text-4xl text-ink">我的<span className="display-italic text-accent-moss">兴趣地图</span></h2>
           <p className="text-xs text-ink-secondary">
             根据你收入清单的愿望与收藏灵感自然绘制的好奇心版图。深色区域是你常驻的精神家园，留白处则是尚未踏足的未知大陆。
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 pt-2">
-          {interestAtlasStats.map((stat) => (
-            <div key={stat.key} className="space-y-1.5">
-              <div className="flex items-baseline justify-between text-xs">
-                <span className="font-medium text-ink">
-                  {stat.name}
-                  <span className="text-ink-muted font-normal ml-2">
-                    {stat.wishCount} 项愿望 · {stat.bookmarkCount} 收藏
-                  </span>
-                </span>
-                <span className="text-[11px] text-ink-muted">
-                  {stat.totalWeight === 0
-                    ? "尚未涉足的空白领域"
-                    : stat.livedCount > 0
-                    ? `已亲历 ${stat.livedCount} 次`
-                    : "心向往之"}
-                </span>
-              </div>
-              <div className="h-2 w-full bg-canvas rounded-sm overflow-hidden border border-hairline">
-                <div
-                  className="h-full transition-all duration-500"
-                  style={{
-                    width: `${Math.max(stat.totalWeight > 0 ? 10 : 0, stat.ratioPercent)}%`,
-                    backgroundColor: stat.colorHex,
-                  }}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
+        <CuriosityRadar
+          className="pt-2"
+          axes={interestAtlasStats.map((stat) => ({
+            key: stat.key,
+            name: stat.name,
+            value: stat.ratioPercent / 100,
+            color: stat.colorHex,
+            note:
+              stat.totalWeight === 0
+                ? "尚未涉足"
+                : stat.livedCount > 0
+                ? `已亲历 ${stat.livedCount} 次 · ${stat.wishCount} 愿望`
+                : `${stat.wishCount} 愿望 · ${stat.bookmarkCount} 收藏`,
+          }))}
+        />
       </section>
 
       {/* ==================== 4. 我的分类 & 收藏灵感管理 ==================== */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* 我的分类 */}
-        <div className="lg:col-span-5 p-6 bg-surface border border-hairline rounded-[8px] shadow-paper space-y-4">
+        <div className="lg:col-span-5 p-6 paper-card rounded-[16px] shadow-print space-y-4">
           <div className="flex items-center gap-2 border-b border-hairline pb-3">
             <FolderPlus className="w-4 h-4 text-accent-moss" />
             <h2 className="text-base font-medium text-ink">我的自定义分类</h2>
@@ -411,7 +417,7 @@ export default function ProfilePage() {
         </div>
 
         {/* 收藏内容与跳过内容管理 */}
-        <div className="lg:col-span-7 p-6 bg-surface border border-hairline rounded-[8px] shadow-paper space-y-5">
+        <div className="lg:col-span-7 p-6 paper-card rounded-[16px] shadow-print space-y-5">
           <div className="flex items-center justify-between border-b border-hairline pb-3">
             <div className="flex items-center gap-2">
               <Bookmark className="w-4 h-4 text-accent-ochre" />
@@ -510,7 +516,7 @@ export default function ProfilePage() {
       </section>
 
       {/* ==================== 5. 主题设置 ==================== */}
-      <section className="p-6 sm:p-7 bg-surface border border-hairline rounded-[8px] shadow-paper space-y-4">
+      <section className="p-6 sm:p-7 paper-card rounded-[16px] shadow-print space-y-4">
         <div className="flex items-center gap-2">
           <Palette className="w-4 h-4 text-accent-moss" />
           <h2 className="text-base font-medium text-ink">阅读主题设置</h2>
@@ -562,7 +568,7 @@ export default function ProfilePage() {
       {/* ==================== 6. 数据导出、数据备份与隐私设置 ==================== */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* 数据导出与备份恢复 */}
-        <div className="lg:col-span-7 p-6 sm:p-7 bg-surface border border-hairline rounded-[8px] shadow-paper space-y-5">
+        <div className="lg:col-span-7 p-6 sm:p-7 paper-card rounded-[16px] shadow-print space-y-5">
           <div className="flex items-center gap-2 border-b border-hairline pb-3">
             <Database className="w-4 h-4 text-accent-moss" />
             <h2 className="text-base font-medium text-ink">
@@ -649,7 +655,7 @@ export default function ProfilePage() {
         </div>
 
         {/* 隐私设置与存储架构说明 */}
-        <div className="lg:col-span-5 p-6 sm:p-7 bg-surface border border-hairline rounded-[8px] shadow-paper space-y-4">
+        <div className="lg:col-span-5 p-6 sm:p-7 paper-card rounded-[16px] shadow-print space-y-4">
           <div className="flex items-center gap-2 border-b border-hairline pb-3">
             <ShieldCheck className="w-4 h-4 text-accent-moss" />
             <h2 className="text-base font-medium text-ink">隐私与存储说明</h2>

@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -35,9 +36,14 @@ export function AtlasSubTabs() {
                   : "text-ink-muted hover:text-ink-secondary"
               )}
             >
-              <span>{tab.label}</span>
+              <span className="font-serif text-base sm:text-lg">{tab.label}</span>
+              <span className="ml-1.5 font-serif italic text-xs text-ink-muted">{tab.en}</span>
               {active && (
-                <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-accent-moss rounded-full" />
+                <motion.span
+                  layoutId="atlas-subtab-ink"
+                  className="absolute left-0 right-0 bottom-0 h-[2px] bg-accent-moss rounded-full"
+                  transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                />
               )}
             </Link>
           );

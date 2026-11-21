@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { AppShell } from "@/components/layout/AppShell";
 import { AtlasProvider } from "@/context/AtlasContext";
+import "@fontsource-variable/fraunces/full.css";
+import "@fontsource-variable/fraunces/full-italic.css";
+import "@fontsource-variable/instrument-sans/index.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -39,8 +42,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-CN" data-theme="warm-paper">
+    <html
+      lang="zh-CN"
+      data-theme="warm-paper"
+    >
       <body className="font-sans antialiased">
+        {/* 纸张颗粒：固定在最上层的极淡噪点，赋予屏幕印刷品质感 */}
+        <div aria-hidden="true" className="paper-grain" />
         <AtlasProvider>
           <AppShell>{children}</AppShell>
         </AtlasProvider>
